@@ -1,0 +1,2457 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jardinagem e Construção - Agendamento e Gestão</title>
+  <!-- Favicon SVG oficial da marca (sem dependência externa) -->
+  <link id="brandFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 200'%3E%3Crect width='240' height='200' rx='28' fill='%23FFFFFF'/%3E%3Cpath d='M120 16L135 26V44L150 54V104H90V54L105 44V26L120 16Z' fill='%23E5A923'/%3E%3Cpath d='M114 32V104M126 32V104M99 64V104M141 64V104' stroke='%23FFFFFF' stroke-width='4.5' stroke-linecap='round'/%3E%3Cpath d='M114 114C86 84 52 78 36 88C36 120 64 144 114 144V114Z' fill='%236CC263'/%3E%3Cpath d='M126 114C154 84 188 78 204 88C204 120 176 144 126 144V114Z' fill='%236CC263'/%3E%3Cpath d='M48 100C66 104 82 115 96 133M192 100C174 104 158 115 144 133' stroke='%23FFFFFF' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg-page: #f5fbf4;
+      --bg-card: #ffffff;
+      --bg-soft: #eef8ed;
+      --bg-gold-soft: #fff9e6;
+      --text-main: #1b241c;
+      --text-muted: #5b6b5d;
+      --green-brand: #6cc263;
+      --green-dark: #256d2b;
+      --green-darker: #194d1e;
+      --gold-brand: #e5a923;
+      --gold-dark: #b97f09;
+      --border-soft: #cde6ca;
+      --border-gold: #f0d48a;
+      --danger-bg: #fef2f2;
+      --danger-text: #b91c1c;
+      --danger-border: #fecaca;
+      --shadow-sm: 0 2px 8px rgba(25, 77, 30, 0.06);
+      --shadow-md: 0 10px 28px rgba(25, 77, 30, 0.10);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif; background: var(--bg-page); color: var(--text-main); line-height: 1.45; }
+    .hidden { display: none !important; }
+
+    /* Logo Oficial Vetorial */
+    .logo-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .logo-box img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .logo-box svg { width: 100%; height: 100%; display: block; }
+    .brand-title-green { color: var(--green-brand); font-weight: 800; letter-spacing: 0.4px; }
+    .brand-title-gold { color: var(--gold-brand); font-weight: 800; letter-spacing: 0.8px; }
+
+    /* Cabeçalho */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-sm);
+    }
+    .topbar-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand-lockup { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-lockup .logo-box { width: 54px; height: 50px; padding: 3px; }
+    .brand-name { margin: 0; font-size: 18px; line-height: 1.15; }
+    .brand-sub { margin: 2px 0 0; font-size: 12px; color: var(--text-muted); font-weight: 500; }
+
+    .main-nav {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-soft);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-soft);
+      width: 100%;
+    }
+    @media (min-width: 640px) { .main-nav { width: auto; } }
+
+    .nav-btn {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      color: var(--green-darker);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    @media (min-width: 640px) { .nav-btn { flex: initial; } }
+    .nav-btn:hover { background: rgba(108, 194, 99, 0.18); }
+    .nav-btn.active { background: var(--green-dark); color: #ffffff; box-shadow: 0 2px 6px rgba(37, 109, 43, 0.25); }
+
+    .status-strip {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border-soft);
+      padding: 6px 16px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .container { max-width: 1160px; margin: 0 auto; padding: 20px 16px 40px; }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .hero-banner {
+      background: linear-gradient(135deg, var(--green-darker) 0%, var(--green-dark) 58%, #348d36 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    @media (min-width: 768px) {
+      .hero-banner { flex-direction: row; align-items: center; justify-content: space-between; }
+    }
+    .hero-left { display: flex; align-items: center; gap: 14px; }
+    .hero-left .logo-box { width: 64px; height: 58px; padding: 3px; border-color: rgba(255,255,255,0.4); }
+    .hero-title { margin: 0; font-size: 21px; font-weight: 800; }
+    .hero-desc { margin: 4px 0 0; font-size: 13px; color: #dcf5da; max-width: 640px; }
+    .hero-badge {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 20px; }
+    @media (min-width: 960px) {
+      .grid-client { display: grid; grid-template-columns: 5fr 7fr; gap: 20px; align-items: start; }
+      .grid-2-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+      .grid-3-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    }
+    .grid-services { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 540px) { .grid-services { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 920px) { .grid-services { grid-template-columns: repeat(4, 1fr); } }
+
+    .stack-lg > * + * { margin-top: 18px; }
+    .stack-md > * + * { margin-top: 12px; }
+    .stack-sm > * + * { margin-top: 8px; }
+
+    .section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+    .step-title { margin: 0; font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .step-num {
+      width: 24px; height: 24px; border-radius: 999px;
+      background: var(--bg-soft); color: var(--green-darker);
+      border: 1px solid var(--border-soft);
+      font-size: 12px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    .service-card {
+      text-align: left;
+      background: #ffffff;
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+    }
+    .service-card:hover { border-color: var(--green-brand); background: #f9fef8; }
+    .service-card.selected { border-color: var(--green-dark); background: var(--bg-soft); box-shadow: 0 0 0 3px rgba(108, 194, 99, 0.25); }
+    .service-name { font-size: 14px; font-weight: 800; color: var(--text-main); }
+    .service-desc { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+    .pill-tag {
+      align-self: flex-start;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      color: var(--green-darker);
+    }
+    .service-card.selected .pill-tag { background: var(--green-dark); color: #ffffff; }
+
+    .duration-pill {
+      background: var(--bg-gold-soft);
+      border: 1px solid var(--border-gold);
+      color: #6b4904;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    label.field-label { display: block; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; color: #3c4b3e; margin-bottom: 5px; }
+    input[type="text"], input[type="tel"], input[type="password"], input[type="date"], input[type="month"], input[type="time"], input[type="number"], input[type="url"], input[type="search"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-soft);
+      background: #fbfdfb;
+      color: var(--text-main);
+      font-size: 14px;
+      font-family: inherit;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--green-dark);
+      box-shadow: 0 0 0 3px rgba(37, 109, 43, 0.14);
+    }
+    .helper-text { font-size: 11px; color: var(--text-muted); margin-top: 5px; }
+    .link-btn { background: none; border: 0; padding: 0; color: var(--green-dark); font-weight: 700; font-size: 11px; text-decoration: underline; cursor: pointer; }
+
+    .recognized-box {
+      background: var(--bg-soft);
+      border: 1.5px solid var(--green-brand);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      font-size: 12px;
+      color: var(--green-darker);
+    }
+    .alert-gold {
+      background: var(--bg-gold-soft);
+      border: 1px solid var(--border-gold);
+      color: #694704;
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .alert-danger {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Grade de Horários */
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+
+    .slots-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    @media (min-width: 520px) { .slots-grid { grid-template-columns: repeat(4, 1fr); } }
+
+    .slot-btn {
+      border-radius: var(--radius-sm);
+      padding: 8px 6px;
+      border: 1.5px solid var(--border-soft);
+      background: #ffffff;
+      color: var(--green-darker);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.12s ease;
+    }
+    .slot-btn:hover:not(:disabled) { border-color: var(--green-dark); background: #f2fbf1; }
+    .slot-btn.start { background: var(--green-dark); color: #ffffff; border-color: var(--green-darker); box-shadow: 0 0 0 2px rgba(37, 109, 43, 0.22); }
+    .slot-btn.span { background: #d6f3d3; color: var(--green-darker); border-color: var(--green-brand); }
+    .slot-btn.lunch { background: var(--bg-gold-soft); color: #7c5405; border-color: var(--border-gold); cursor: not-allowed; }
+    .slot-btn.blocked { background: #f1f3f2; color: #9aa59c; border-color: #e2e7e3; cursor: not-allowed; }
+    .slot-time { font-size: 13px; font-weight: 800; }
+    .slot-sub { font-size: 10px; font-weight: 700; margin-top: 2px; }
+
+    /* Resumo ao vivo */
+    .summary-row { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; padding: 4px 0; border-bottom: 1px dashed #e3f0e1; }
+    .summary-row:last-child { border-bottom: 0; }
+    .summary-k { color: var(--text-muted); font-weight: 600; }
+    .summary-v { color: var(--text-main); font-weight: 700; text-align: right; }
+
+    /* Botões */
+    .btn {
+      border: 0;
+      border-radius: var(--radius-sm);
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.14s ease;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--green-dark); color: #ffffff; }
+    .btn-primary:hover { background: var(--green-darker); }
+    .btn-gold { background: var(--gold-brand); color: #1f1704; }
+    .btn-gold:hover { background: var(--gold-dark); color: #ffffff; }
+    .btn-outline { background: #ffffff; color: var(--green-darker); border: 1.5px solid var(--border-soft); }
+    .btn-outline:hover { background: var(--bg-soft); }
+    .btn-danger { background: #ffffff; color: var(--danger-text); border: 1.5px solid var(--danger-border); }
+    .btn-danger:hover { background: var(--danger-bg); }
+    .btn-sm { padding: 7px 11px; font-size: 12px; }
+    .btn-full { width: 100%; }
+
+    /* Painel Admin */
+    .admin-subbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .subtabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .subtab-btn {
+      border: 1px solid var(--border-soft);
+      background: #ffffff;
+      color: var(--green-darker);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+    .subtab-btn.active { background: var(--green-dark); color: #ffffff; border-color: var(--green-dark); }
+
+    .kpi-val { font-size: 22px; font-weight: 800; color: var(--green-darker); margin-top: 4px; }
+    .kpi-label { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--text-muted); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; font-size: 11px; text-transform: uppercase; color: var(--text-muted); background: var(--bg-soft); padding: 10px 12px; border-bottom: 1px solid var(--border-soft); }
+    td { padding: 10px 12px; border-bottom: 1px solid #edf6ec; vertical-align: top; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border-soft); border-radius: var(--radius-md); background: #ffffff; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 26, 17, 0.56);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 720px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+    }
+    .modal-sm { max-width: 460px; }
+
+    /* Toast */
+    .toast-wrap { position: fixed; right: 16px; bottom: 16px; z-index: 80; display: flex; flex-direction: column; gap: 8px; max-width: 320px; }
+    .toast-item { padding: 11px 14px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 700; color: #ffffff; box-shadow: var(--shadow-md); }
+    .toast-success { background: var(--green-dark); }
+    .toast-error { background: #b91c1c; }
+    .toast-info { background: #263228; }
+
+    footer { background: #ffffff; border-top: 1px solid var(--border-soft); padding: 16px; margin-top: 24px; }
+    .footer-inner { max-width: 1160px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+  <!-- Cabeçalho Principal -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-lockup">
+        <div class="logo-box" aria-hidden="true">
+          <img class="brand-custom-img hidden" alt="Logo Jardinagem e Construção" />
+          <svg class="brand-vector-svg" viewBox="0 0 240 200">
+            <rect width="240" height="200" rx="22" fill="#FFFFFF" />
+            <path d="M120 14L135 24V42L150 52V104H90V52L105 42V24L120 14Z" fill="#E5A923" />
+            <path d="M114 30V104M126 30V104M99 62V104M141 62V104" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" />
+            <path d="M114 114C86 84 52 78 36 88C36 120 64 144 114 144V114Z" fill="#6CC263" />
+            <path d="M126 114C154 84 188 78 204 88C204 120 176 144 126 144V114Z" fill="#6CC263" />
+            <path d="M48 100C66 104 82 115 96 133M192 100C174 104 158 115 144 133" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" fill="none" />
+            <text x="120" y="168" text-anchor="middle" font-size="18" font-weight="800" letter-spacing="2.8" fill="#6CC263">JARDINAGEM</text>
+            <text x="120" y="188" text-anchor="middle" font-size="11.5" font-weight="700" letter-spacing="5.2" fill="#E5A923">E CONSTRUÇÃO</text>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-name"><span class="brand-title-green">JARDINAGEM</span> <span class="brand-title-gold">E CONSTRUÇÃO</span></h1>
+          <p class="brand-sub">Agendamento rápido e gestão da equipe</p>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="Alternar área do aplicativo">
+        <button id="navClientBtn" type="button" class="nav-btn active" onclick="window.switchToClient && window.switchToClient()">Agendar</button>
+        <button id="navAdminBtn" type="button" class="nav-btn" onclick="window.switchToAdmin && window.switchToAdmin()">Painel do Jardineiro</button>
+      </nav>
+    </div>
+  </header>
+
+  <div id="syncStatusBar" class="status-strip">
+    Modo local ativo • Dados salvos no dispositivo (Firestore configurável nas Configurações do Painel)
+  </div>
+
+  <!-- ==================== ÁREA DO CLIENTE ==================== -->
+  <main id="viewClient" class="container stack-lg">
+    <section class="hero-banner">
+      <div class="hero-left">
+        <div class="logo-box" aria-hidden="true">
+          <img class="brand-custom-img hidden" alt="Logo Jardinagem e Construção" />
+          <svg class="brand-vector-svg" viewBox="0 0 240 200">
+            <rect width="240" height="200" rx="22" fill="#FFFFFF" />
+            <path d="M120 14L135 24V42L150 52V104H90V52L105 42V24L120 14Z" fill="#E5A923" />
+            <path d="M114 30V104M126 30V104M99 62V104M141 62V104" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" />
+            <path d="M114 114C86 84 52 78 36 88C36 120 64 144 114 144V114Z" fill="#6CC263" />
+            <path d="M126 114C154 84 188 78 204 88C204 120 176 144 126 144V114Z" fill="#6CC263" />
+            <path d="M48 100C66 104 82 115 96 133M192 100C174 104 158 115 144 133" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" fill="none" />
+          </svg>
+        </div>
+        <div>
+          <h2 class="hero-title">Agende seu atendimento</h2>
+          <p class="hero-desc">Escolha o serviço e a data, veja os horários disponíveis com os 4 jardineiros e informe seu celular para reconhecimento automático.</p>
+        </div>
+      </div>
+      <div class="hero-badge">
+        <div style="font-weight:800;color:#ffe082;">Expediente &amp; Equipe</div>
+        <div id="clientHoursLabel" style="font-weight:700;">Seg a Sex • 08:00 às 18:00</div>
+        <div id="clientLunchLabel" style="font-size:11px;opacity:0.9;">Almoço: 12:00 às 13:00 • 4 jardineiros</div>
+      </div>
+    </section>
+
+    <!-- Etapa 1: Serviço -->
+    <section class="card">
+      <div class="section-head">
+        <h3 class="step-title"><span class="step-num">1</span> Escolha o Serviço</h3>
+        <span id="clientDurationBadge" class="duration-pill">Duração do serviço: 2h 00min</span>
+      </div>
+      <div id="clientServicesList" class="grid-services"></div>
+    </section>
+
+    <div class="grid-client">
+      <!-- Coluna Esquerda: Data, Celular e Resumo ao Vivo -->
+      <div class="stack-lg">
+        <section class="card stack-sm">
+          <h3 class="step-title"><span class="step-num">2</span> Escolha a Data</h3>
+          <input id="clientDateInput" type="date" />
+          <div id="weekendNotice" class="alert-gold hidden"></div>
+        </section>
+
+        <section class="card stack-md">
+          <h3 class="step-title"><span class="step-num">4</span> Seu Celular e Dados</h3>
+          <div>
+            <label class="field-label" for="clientPhoneInput">Número de Celular / WhatsApp *</label>
+            <input id="clientPhoneInput" type="tel" autocomplete="tel" placeholder="(15) 99999-1111" />
+            <div class="helper-text">
+              Reconhecimento apenas por celular (ex.:
+              <button type="button" class="link-btn" onclick="window.fillDemoPhone && window.fillDemoPhone('(15) 99999-1111')">(15) 99999-1111</button>,
+              <button type="button" class="link-btn" onclick="window.fillDemoPhone && window.fillDemoPhone('(15) 99888-2222')">(15) 99888-2222</button>,
+              <button type="button" class="link-btn" onclick="window.fillDemoPhone && window.fillDemoPhone('(15) 99777-3333')">(15) 99777-3333</button>).
+            </div>
+          </div>
+
+          <div id="recognizedClientCard" class="recognized-box hidden"></div>
+
+          <div>
+            <label class="field-label" for="clientNameInput">Nome Completo *</label>
+            <input id="clientNameInput" type="text" autocomplete="name" placeholder="Seu nome completo" />
+          </div>
+
+          <div>
+            <label class="field-label" for="clientAddressInput">Endereço do Serviço *</label>
+            <textarea id="clientAddressInput" rows="2" placeholder="Rua, número e bairro"></textarea>
+          </div>
+        </section>
+
+        <section class="card stack-sm">
+          <div class="section-head" style="margin-bottom:6px;">
+            <span style="font-size:12px;font-weight:800;text-transform:uppercase;color:var(--green-darker);">Resumo ao Vivo</span>
+            <span id="liveSummaryDurationPill" class="pill-tag">2h 00min</span>
+          </div>
+          <div class="summary-row"><span class="summary-k">Serviço:</span><span id="sumService" class="summary-v">—</span></div>
+          <div class="summary-row"><span class="summary-k">Data:</span><span id="sumDate" class="summary-v">—</span></div>
+          <div class="summary-row"><span class="summary-k">Horário:</span><span id="sumWindow" class="summary-v">Escolha um horário</span></div>
+          <div class="summary-row"><span class="summary-k">Duração:</span><span id="sumDuration" class="summary-v">2h 00min</span></div>
+          <div class="summary-row"><span class="summary-k">Cliente:</span><span id="sumName" class="summary-v">—</span></div>
+          <div class="summary-row"><span class="summary-k">Celular:</span><span id="sumPhone" class="summary-v">—</span></div>
+          <div class="summary-row"><span class="summary-k">Endereço:</span><span id="sumAddress" class="summary-v">—</span></div>
+          <div class="summary-row"><span class="summary-k">Equipe:</span><span id="sumTeam" class="summary-v" style="color:var(--green-dark);">4 jardineiros livres</span></div>
+        </section>
+      </div>
+
+      <!-- Coluna Direita: Grade de Horários -->
+      <section class="card stack-md">
+        <div class="section-head" style="margin-bottom:4px;">
+          <h3 class="step-title"><span class="step-num">3</span> Horários Disponíveis</h3>
+          <span class="pill-tag">Intervalos de 30 min • Equipe de 4</span>
+        </div>
+
+        <div class="legend-bar">
+          <span class="legend-item"><span class="dot" style="background:#fff;border:1.5px solid #256d2b;"></span> Livre</span>
+          <span class="legend-item"><span class="dot" style="background:#256d2b;"></span> Início</span>
+          <span class="legend-item"><span class="dot" style="background:#d6f3d3;border:1px solid #6cc263;"></span> Duração</span>
+          <span class="legend-item"><span class="dot" style="background:#fff9e6;border:1px solid #e5a923;"></span> Almoço</span>
+          <span class="legend-item"><span class="dot" style="background:#e2e7e3;"></span> Indisponível</span>
+        </div>
+
+        <div id="clientSlotsGrid" class="slots-grid"></div>
+
+        <div id="confirmBox" class="recognized-box hidden" style="margin-top:14px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+            <div>
+              <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--green-dark);">Período selecionado</div>
+              <div id="confirmWindowTitle" style="font-size:18px;font-weight:800;margin-top:2px;">Das 08:00 às 10:00</div>
+              <div id="confirmWindowSub" style="font-size:12px;margin-top:2px;"></div>
+            </div>
+            <button id="confirmBookingBtn" type="button" class="btn btn-primary">Confirmar Agendamento</button>
+          </div>
+        </div>
+        <p id="slotHint" class="helper-text" style="text-align:center;">Toque em um horário livre para definir o término e confirmar.</p>
+      </section>
+    </div>
+  </main>
+
+  <!-- ==================== PAINEL DO JARDINEIRO ==================== -->
+  <section id="viewAdmin" class="container hidden">
+    <!-- Login -->
+    <div id="adminLoginCard" class="card modal-sm stack-md" style="margin:20px auto;">
+      <div style="text-align:center;">
+        <div class="logo-box" style="width:88px;height:78px;padding:4px;margin:0 auto 10px;" aria-hidden="true">
+          <img class="brand-custom-img hidden" alt="Logo Jardinagem e Construção" />
+          <svg class="brand-vector-svg" viewBox="0 0 240 200">
+            <rect width="240" height="200" rx="22" fill="#FFFFFF" />
+            <path d="M120 14L135 24V42L150 52V104H90V52L105 42V24L120 14Z" fill="#E5A923" />
+            <path d="M114 30V104M126 30V104M99 62V104M141 62V104" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" />
+            <path d="M114 114C86 84 52 78 36 88C36 120 64 144 114 144V114Z" fill="#6CC263" />
+            <path d="M126 114C154 84 188 78 204 88C204 120 176 144 126 144V114Z" fill="#6CC263" />
+            <path d="M48 100C66 104 82 115 96 133M192 100C174 104 158 115 144 133" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" fill="none" />
+            <text x="120" y="168" text-anchor="middle" font-size="18" font-weight="800" letter-spacing="2.8" fill="#6CC263">JARDINAGEM</text>
+            <text x="120" y="188" text-anchor="middle" font-size="11.5" font-weight="700" letter-spacing="5.2" fill="#E5A923">E CONSTRUÇÃO</text>
+          </svg>
+        </div>
+        <h2 style="margin:0;font-size:20px;font-weight:800;">Painel do Jardineiro</h2>
+        <p class="helper-text">Acesso restrito para agenda, clientes, equipe, valores e resumo do mês.</p>
+      </div>
+
+      <div class="recognized-box" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+        <div>Usuário: <strong>admin</strong> • Senha: <strong>1234</strong></div>
+        <button type="button" class="btn btn-primary btn-sm" onclick="window.loginAdmin && window.loginAdmin('admin','1234')">Entrar rápido (Teste)</button>
+      </div>
+
+      <form id="adminLoginForm" class="stack-md">
+        <div>
+          <label class="field-label" for="adminUserInput">Usuário</label>
+          <input id="adminUserInput" type="text" required autocomplete="username" value="admin" />
+        </div>
+        <div>
+          <label class="field-label" for="adminPassInput">Senha</label>
+          <input id="adminPassInput" type="password" required autocomplete="current-password" placeholder="Digite 1234" />
+        </div>
+        <div id="adminLoginError" class="alert-danger hidden">Usuário ou senha inválidos.</div>
+        <button type="submit" class="btn btn-primary btn-full">Entrar no Painel</button>
+      </form>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="adminDashboardCard" class="hidden stack-lg">
+      <div class="card admin-subbar">
+        <div class="subtabs">
+          <button type="button" class="subtab-btn active" data-tab="agenda">Agenda</button>
+          <button type="button" class="subtab-btn" data-tab="clients">Clientes</button>
+          <button type="button" class="subtab-btn" data-tab="services">Serviços</button>
+          <button type="button" class="subtab-btn" data-tab="team">Equipe (4)</button>
+          <button type="button" class="subtab-btn" data-tab="monthly">Resumo do Mês</button>
+          <button type="button" class="subtab-btn" data-tab="settings">Configurações</button>
+        </div>
+        <button id="adminLogoutBtn" type="button" class="btn btn-danger btn-sm" onclick="window.logoutAdmin && window.logoutAdmin()">Sair</button>
+      </div>
+
+      <!-- Aba Agenda -->
+      <div id="panel-agenda" class="stack-md">
+        <div class="card section-head" style="margin-bottom:0;">
+          <div>
+            <h2 style="margin:0;font-size:18px;font-weight:800;">Agenda de Atendimentos</h2>
+            <p class="helper-text" style="margin:2px 0 0;">Filtre por data ou status, conclua, cancele para liberar a equipe ou exclua registros.</p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <input id="agendaDateFilter" type="date" style="width:auto;" />
+            <select id="agendaStatusFilter" style="width:auto;">
+              <option value="all">Todos os status</option>
+              <option value="confirmed">Confirmados</option>
+              <option value="completed">Concluídos</option>
+              <option value="cancelled">Cancelados</option>
+            </select>
+            <button id="agendaAllDaysBtn" type="button" class="btn btn-outline btn-sm">Todos os dias</button>
+          </div>
+        </div>
+        <div id="agendaListBox" class="stack-sm"></div>
+      </div>
+
+      <!-- Aba Clientes -->
+      <div id="panel-clients" class="hidden stack-md">
+        <div class="card section-head" style="margin-bottom:0;">
+          <div>
+            <h2 style="margin:0;font-size:18px;font-weight:800;">Clientes (<span id="clientsTotalSpan">0</span>)</h2>
+            <p class="helper-text" style="margin:2px 0 0;">Duração individual em horas, valor mensal, observações e ficha com histórico.</p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;width:100%;max-width:460px;">
+            <input id="clientSearchInput" type="search" placeholder="Buscar por nome ou celular..." style="flex:1;min-width:180px;" />
+            <button id="newClientModalBtn" type="button" class="btn btn-primary btn-sm">+ Novo Cliente</button>
+          </div>
+        </div>
+        <div id="clientsCardsGrid" class="grid-2-col"></div>
+      </div>
+
+      <!-- Aba Serviços -->
+      <div id="panel-services" class="hidden">
+        <div class="grid-2">
+          <form id="serviceForm" class="card stack-md">
+            <div class="section-head" style="margin-bottom:0;">
+              <h2 id="serviceFormTitle" style="margin:0;font-size:16px;font-weight:800;">Cadastrar Serviço</h2>
+              <button id="cancelServiceEditBtn" type="button" class="link-btn hidden">Cancelar edição</button>
+            </div>
+            <input type="hidden" id="editServiceId" />
+            <div>
+              <label class="field-label" for="serviceNameInput">Nome do Serviço *</label>
+              <input id="serviceNameInput" type="text" required placeholder="Ex: Manutenção de Jardim" />
+            </div>
+            <div>
+              <label class="field-label" for="serviceDefaultHoursInput">Duração Padrão Sugerida (horas)</label>
+              <input id="serviceDefaultHoursInput" type="number" min="0.5" max="10" step="0.5" value="2" />
+            </div>
+            <div>
+              <label class="field-label" for="serviceDescInput">Descrição</label>
+              <textarea id="serviceDescInput" rows="3" placeholder="Detalhes exibidos ao cliente"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Salvar Serviço</button>
+          </form>
+
+          <div id="servicesListBox" class="stack-sm"></div>
+        </div>
+      </div>
+
+      <!-- Aba Equipe -->
+      <div id="panel-team" class="hidden stack-md">
+        <div class="card">
+          <h2 style="margin:0;font-size:18px;font-weight:800;">Equipe de 4 Jardineiros</h2>
+          <p class="helper-text" style="margin:4px 0 0;">Edite nomes e status da equipe. O sistema exige disponibilidade em toda a duração do serviço sem invadir 12:00–13:00 nem passar das 18:00.</p>
+        </div>
+        <div id="teamListBox" class="stack-sm"></div>
+      </div>
+
+      <!-- Aba Resumo do Mês -->
+      <div id="panel-monthly" class="hidden stack-md">
+        <div class="card section-head" style="margin-bottom:0;">
+          <div>
+            <h2 style="margin:0;font-size:18px;font-weight:800;">Resumo do Mês</h2>
+            <p class="helper-text" style="margin:2px 0 0;">Atendimentos, faturamento mensal, ticket médio e histórico financeiro.</p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <input id="monthlyMonthInput" type="month" style="width:auto;" />
+            <select id="monthlyStatusFilter" style="width:auto;">
+              <option value="all">Todos os status</option>
+              <option value="confirmed">Confirmados</option>
+              <option value="completed">Concluídos</option>
+              <option value="cancelled">Cancelados</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-3-col">
+          <div class="card">
+            <div class="kpi-label">Total de Atendimentos</div>
+            <div id="kpiTotalCount" class="kpi-val">0</div>
+            <div id="kpiStatusLine" class="helper-text">Confirmados: 0 • Concluídos: 0 • Cancelados: 0</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Faturamento Mensal</div>
+            <div id="kpiRevenueVal" class="kpi-val">R$ 0,00</div>
+            <div class="helper-text">Soma dos atendimentos não cancelados no mês</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Ticket Médio &amp; Serviço Destaque</div>
+            <div id="kpiTicketVal" class="kpi-val">R$ 0,00</div>
+            <div id="kpiTopServiceLine" class="helper-text" style="font-weight:700;color:#6b4904;">Mais realizado: —</div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Data / Hora</th>
+                <th>Cliente</th>
+                <th>Serviço</th>
+                <th>Valor</th>
+                <th>Status</th>
+                <th>Observações</th>
+              </tr>
+            </thead>
+            <tbody id="monthlyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Aba Configurações -->
+      <div id="panel-settings" class="hidden stack-lg">
+        <div class="card stack-sm">
+          <h3 style="margin:0;font-size:16px;font-weight:800;">Compartilhar Link com Clientes</h3>
+          <p class="helper-text" style="margin:0;">Copie ou compartilhe o endereço do aplicativo para enviar aos seus clientes.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+            <input id="shareLinkField" type="text" readonly style="flex:1;min-width:220px;" />
+            <button id="copyShareLinkBtn" type="button" class="btn btn-gold">Copiar Link</button>
+            <button id="nativeShareBtn" type="button" class="btn btn-outline">Compartilhar</button>
+          </div>
+        </div>
+
+        <form id="settingsForm" class="card stack-md">
+          <h2 style="margin:0;font-size:18px;font-weight:800;">Configurações do Expediente, Marca e Acesso</h2>
+
+          <div class="grid-2-col">
+            <div>
+              <label class="field-label" for="cfgStartTime">Início do Expediente</label>
+              <input id="cfgStartTime" type="time" required value="08:00" />
+            </div>
+            <div>
+              <label class="field-label" for="cfgEndTime">Fim do Expediente</label>
+              <input id="cfgEndTime" type="time" required value="18:00" />
+            </div>
+          </div>
+
+          <div class="grid-2-col">
+            <div>
+              <label class="field-label" for="cfgLunchStart">Início do Almoço</label>
+              <input id="cfgLunchStart" type="time" required value="12:00" />
+            </div>
+            <div>
+              <label class="field-label" for="cfgLunchEnd">Fim do Almoço</label>
+              <input id="cfgLunchEnd" type="time" required value="13:00" />
+            </div>
+          </div>
+
+          <div class="grid-2-col" style="align-items:center;">
+            <div>
+              <label class="field-label" for="cfgDefaultDur">Duração Padrão — Clientes Novos (horas)</label>
+              <input id="cfgDefaultDur" type="number" min="0.5" max="10" step="0.5" required value="2" />
+            </div>
+            <div>
+              <label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;cursor:pointer;margin-top:14px;">
+                <input id="cfgWeekends" type="checkbox" />
+                Permitir finais de semana (Sáb/Dom)
+              </label>
+            </div>
+          </div>
+
+          <div class="grid-2-col">
+            <div>
+              <label class="field-label" for="cfgWaPhone">WhatsApp de Contato</label>
+              <input id="cfgWaPhone" type="tel" placeholder="(11) 99684-9044" />
+            </div>
+            <div>
+              <label class="field-label" for="cfgWaUrl">Link WhatsApp (opcional)</label>
+              <input id="cfgWaUrl" type="url" placeholder="https://wa.me/5511996849044" />
+            </div>
+          </div>
+
+          <div class="grid-2-col">
+            <div>
+              <label class="field-label" for="cfgAdminUser">Usuário do Painel</label>
+              <input id="cfgAdminUser" type="text" required value="admin" />
+            </div>
+            <div>
+              <label class="field-label" for="cfgAdminPass">Senha do Painel</label>
+              <input id="cfgAdminPass" type="text" required value="1234" />
+            </div>
+          </div>
+
+          <div class="stack-sm" style="border-top:1px solid var(--border-soft);padding-top:14px;">
+            <div class="section-head" style="margin-bottom:2px;">
+              <label class="field-label" style="margin:0;">Logo Personalizada (URL ou Imagem)</label>
+              <button id="resetLogoBtn" type="button" class="btn btn-outline btn-sm">Usar Logo SVG Oficial</button>
+            </div>
+            <div class="grid-2-col">
+              <input id="cfgLogoSrc" type="text" placeholder="URL ou data:image/... (fallback automático para SVG)" />
+              <input id="cfgLogoFile" type="file" accept="image/*" />
+            </div>
+          </div>
+
+          <div class="stack-sm" style="border-top:1px solid var(--border-soft);padding-top:14px;">
+            <label class="field-label" for="cfgFirestoreJson">Configuração Firestore (Opcional — JSON)</label>
+            <textarea id="cfgFirestoreJson" rows="3" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding-top:6px;">
+            <button type="submit" class="btn btn-primary">Salvar Configurações</button>
+            <button id="restoreSeedBtn" type="button" class="btn btn-danger">Restaurar Dados Iniciais</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal Confirmação Cliente (sem valores em R$) -->
+  <div id="bookingSuccessModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-sm stack-md">
+      <div style="text-align:center;">
+        <div style="width:46px;height:46px;border-radius:999px;background:var(--bg-soft);color:var(--green-dark);font-size:24px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;">✓</div>
+        <h3 style="margin:0;font-size:19px;font-weight:800;color:var(--green-darker);">Agendamento Confirmado!</h3>
+        <p class="helper-text" style="margin:4px 0 0;">Seu horário foi reservado e a grade foi atualizada.</p>
+      </div>
+      <div id="successDetailsBox" class="recognized-box stack-sm"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <a id="waConfirmLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="flex:1;">Enviar no WhatsApp</a>
+        <button id="closeSuccessModalBtn" type="button" class="btn btn-outline">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Cadastro / Edição Cliente -->
+  <div id="clientEditModal" class="modal-backdrop hidden">
+    <form id="clientEditForm" class="modal-card modal-sm stack-md">
+      <div class="section-head" style="margin-bottom:0;">
+        <h3 id="clientEditModalTitle" style="margin:0;font-size:17px;font-weight:800;">Novo Cliente</h3>
+        <button id="closeClientEditModalBtn" type="button" class="btn btn-outline btn-sm">✕</button>
+      </div>
+      <input type="hidden" id="editClientId" />
+      <div>
+        <label class="field-label" for="mCliName">Nome Completo *</label>
+        <input id="mCliName" type="text" required />
+      </div>
+      <div>
+        <label class="field-label" for="mCliPhone">Celular *</label>
+        <input id="mCliPhone" type="tel" required placeholder="(11) 99684-9044" />
+      </div>
+      <div>
+        <label class="field-label" for="mCliAddress">Endereço *</label>
+        <input id="mCliAddress" type="text" required />
+      </div>
+      <div>
+        <label class="field-label" for="mCliHours">Duração do Serviço (horas) *</label>
+        <input id="mCliHours" type="number" min="0.5" max="10" step="0.5" required value="2" />
+      </div>
+      <div>
+        <label class="field-label" for="mCliFee">Valor Mensal / Mensalidade (R$) *</label>
+        <input id="mCliFee" type="number" min="0" step="0.01" required value="300" />
+      </div>
+      <div>
+        <label class="field-label" for="mCliNotes">Observações</label>
+        <textarea id="mCliNotes" rows="3" placeholder="Detalhes do jardim, portão, cachorro..."></textarea>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button id="cancelClientEditModalBtn" type="button" class="btn btn-outline">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Salvar Cliente</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modal Ficha e Histórico do Cliente -->
+  <div id="clientFichaModal" class="modal-backdrop hidden">
+    <div class="modal-card stack-md">
+      <div class="section-head" style="margin-bottom:0;border-bottom:1px solid var(--border-soft);padding-bottom:12px;">
+        <div>
+          <h3 id="fichaClientName" style="margin:0;font-size:19px;font-weight:800;color:var(--green-darker);">Cliente</h3>
+          <div id="fichaClientSub" class="helper-text" style="margin:2px 0 0;"></div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <button id="fichaEditBtn" type="button" class="btn btn-outline btn-sm">Editar</button>
+          <button id="fichaDeleteBtn" type="button" class="btn btn-danger btn-sm">Excluir</button>
+          <button id="closeFichaModalBtn" type="button" class="btn btn-outline btn-sm">✕</button>
+        </div>
+      </div>
+
+      <div class="grid-3-col">
+        <div class="recognized-box">
+          <div class="kpi-label">Mensalidade</div>
+          <div id="fichaFeeVal" style="font-size:16px;font-weight:800;margin-top:2px;">R$ 0,00</div>
+          <div id="fichaDurVal" class="helper-text" style="margin-top:2px;">Duração: 2h 00min</div>
+        </div>
+        <div class="alert-gold">
+          <div class="kpi-label">Atendimentos</div>
+          <div id="fichaCountVal" style="font-size:16px;font-weight:800;margin-top:2px;">0</div>
+        </div>
+        <div class="recognized-box">
+          <div class="kpi-label">Total Cobrado</div>
+          <div id="fichaTotalVal" style="font-size:16px;font-weight:800;margin-top:2px;">R$ 0,00</div>
+        </div>
+      </div>
+
+      <div class="stack-sm">
+        <label class="field-label" for="fichaNotesInput">Observações do Cliente (editáveis)</label>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <textarea id="fichaNotesInput" rows="2" style="flex:1;min-width:220px;"></textarea>
+          <button id="saveFichaNotesBtn" type="button" class="btn btn-primary btn-sm">Salvar Obs.</button>
+        </div>
+      </div>
+
+      <div class="stack-sm">
+        <div class="section-head" style="margin-bottom:2px;">
+          <strong style="font-size:14px;">Histórico de Atendimentos</strong>
+          <button id="openManualHistBtn" type="button" class="btn btn-primary btn-sm">+ Lançamento Manual</button>
+        </div>
+
+        <form id="manualHistForm" class="recognized-box stack-sm hidden">
+          <input type="hidden" id="editHistId" />
+          <div class="section-head" style="margin-bottom:0;">
+            <span id="manualHistTitle" style="font-size:12px;font-weight:800;text-transform:uppercase;">Novo Lançamento Manual</span>
+            <button id="cancelManualHistBtn" type="button" class="link-btn">Cancelar</button>
+          </div>
+          <div class="grid-2-col">
+            <div>
+              <label class="field-label" for="mhDate">Data *</label>
+              <input id="mhDate" type="date" required />
+            </div>
+            <div>
+              <label class="field-label" for="mhTime">Horário</label>
+              <input id="mhTime" type="time" value="09:00" />
+            </div>
+          </div>
+          <div class="grid-2-col">
+            <div>
+              <label class="field-label" for="mhService">Serviço *</label>
+              <select id="mhService"></select>
+            </div>
+            <div>
+              <label class="field-label" for="mhPrice">Valor (R$) *</label>
+              <input id="mhPrice" type="number" min="0" step="0.01" required />
+            </div>
+          </div>
+          <div class="grid-2-col">
+            <div>
+              <label class="field-label" for="mhStatus">Status</label>
+              <select id="mhStatus">
+                <option value="completed">Concluído</option>
+                <option value="confirmed">Confirmado</option>
+                <option value="cancelled">Cancelado</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="mhNotes">Observações</label>
+              <input id="mhNotes" type="text" placeholder="Ex: Poda e limpeza" />
+            </div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;">
+            <button type="submit" class="btn btn-primary btn-sm">Salvar Registro</button>
+          </div>
+        </form>
+
+        <div id="fichaHistoryList" class="stack-sm"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rodapé -->
+  <footer>
+    <div class="footer-inner">
+      <div class="brand-lockup">
+        <div class="logo-box" style="width:36px;height:32px;padding:2px;" aria-hidden="true">
+          <img class="brand-custom-img hidden" alt="Logo Jardinagem e Construção" />
+          <svg class="brand-vector-svg" viewBox="0 0 240 200">
+            <rect width="240" height="200" rx="22" fill="#FFFFFF" />
+            <path d="M120 14L135 24V42L150 52V104H90V52L105 42V24L120 14Z" fill="#E5A923" />
+            <path d="M114 114C86 84 52 78 36 88C36 120 64 144 114 144V114Z" fill="#6CC263" />
+            <path d="M126 114C154 84 188 78 204 88C204 120 176 144 126 144V114Z" fill="#6CC263" />
+          </svg>
+        </div>
+        <span><strong class="brand-title-green">JARDINAGEM</strong> <strong class="brand-title-gold">E CONSTRUÇÃO</strong></span>
+      </div>
+      <div>Equipe de 4 jardineiros • Seg–Sex 08:00–18:00 (Almoço 12:00–13:00)</div>
+    </div>
+  </footer>
+
+  <div id="toastContainer" class="toast-wrap"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'jc_construcao_app_v4';
+      const SESSION_KEY = 'jc_construcao_admin_auth_v4';
+      const SVG_FAVICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 200'%3E%3Crect width='240' height='200' rx='28' fill='%23FFFFFF'/%3E%3Cpath d='M120 16L135 26V44L150 54V104H90V54L105 44V26L120 16Z' fill='%23E5A923'/%3E%3Cpath d='M114 32V104M126 32V104M99 64V104M141 64V104' stroke='%23FFFFFF' stroke-width='4.5' stroke-linecap='round'/%3E%3Cpath d='M114 114C86 84 52 78 36 88C36 120 64 144 114 144V114Z' fill='%236CC263'/%3E%3Cpath d='M126 114C154 84 188 78 204 88C204 120 176 144 126 144V114Z' fill='%236CC263'/%3E%3Cpath d='M48 100C66 104 82 115 96 133M192 100C174 104 158 115 144 133' stroke='%23FFFFFF' stroke-width='4' stroke-linecap='round' fill='none'/%3E%3C/svg%3E";
+
+      let sessionMemory = false;
+      let selectedServiceId = null;
+      let recognizedClient = null;
+      let selectedStartMinutes = null;
+      let agendaAllDays = false;
+      let activeFichaClientId = null;
+
+      function todayISO() {
+        const now = new Date();
+        const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+        return local.toISOString().split('T')[0];
+      }
+
+      function monthShiftISO(delta) {
+        const d = new Date();
+        d.setMonth(d.getMonth() + delta);
+        return d.toISOString().slice(0, 7);
+      }
+
+      function createSeedData() {
+        const today = todayISO();
+        const curMonth = today.slice(0, 7);
+        const prevMonth = monthShiftISO(-1);
+        return {
+          settings: {
+            startHour: '08:00',
+            endHour: '18:00',
+            lunchStart: '12:00',
+            lunchEnd: '13:00',
+            defaultDurationHours: 2,
+            allowWeekends: false,
+            whatsappPhone: '(11) 99684-9044',
+            whatsappUrl: 'https://wa.me/5511996849044',
+            adminUser: 'admin',
+            adminPass: '1234',
+            customLogo: '',
+            firestoreConfig: ''
+          },
+          gardeners: [
+            { id: 'gard-1', name: 'Carlos (Jardineiro 1)', status: 'active' },
+            { id: 'gard-2', name: 'Rafael (Jardineiro 2)', status: 'active' },
+            { id: 'gard-3', name: 'Marcos (Jardineiro 3)', status: 'active' },
+            { id: 'gard-4', name: 'Lucas (Jardineiro 4)', status: 'active' }
+          ],
+          services: [
+            { id: 'srv-1', name: 'Manutenção de Jardim', defaultHours: 2, description: 'Corte de grama, limpeza de canteiros e acabamento das bordas.' },
+            { id: 'srv-2', name: 'Poda e Limpeza', defaultHours: 2, description: 'Poda de árvores, cercas vivas e retirada de resíduos.' },
+            { id: 'srv-3', name: 'Paisagismo e Plantio', defaultHours: 3, description: 'Plantio de mudas, forrações e preparação de solo.' },
+            { id: 'srv-4', name: 'Construção de Canteiro / Muro', defaultHours: 4, description: 'Muretas, canteiros estruturados, pisos e reparos.' }
+          ],
+          clients: [
+            {
+              id: 'cli-1',
+              name: 'Maria Silva',
+              phone: '(15) 99999-1111',
+              phoneDigits: '15999991111',
+              address: 'Rua das Flores, 120 - Centro',
+              serviceDurationHours: 1.5,
+              monthlyFee: 320,
+              notes: 'Portão lateral destrancado. Roseiras na frente.'
+            },
+            {
+              id: 'cli-2',
+              name: 'João Pereira',
+              phone: '(15) 99888-2222',
+              phoneDigits: '15998882222',
+              address: 'Av. Brasil, 450 - Jardim América',
+              serviceDurationHours: 2,
+              monthlyFee: 450,
+              notes: 'Cachorro dócil no quintal; avisar no portão.'
+            },
+            {
+              id: 'cli-3',
+              name: 'Ana Oliveira',
+              phone: '(15) 99777-3333',
+              phoneDigits: '15997773333',
+              address: 'Rua do Sol, 85 - Vila Nova',
+              serviceDurationHours: 3,
+              monthlyFee: 620,
+              notes: 'Cerca viva alta e canteiro lateral.'
+            }
+          ],
+          appointments: [
+            {
+              id: 'app-1',
+              clientId: 'cli-1',
+              clientName: 'Maria Silva',
+              phone: '(15) 99999-1111',
+              phoneDigits: '15999991111',
+              address: 'Rua das Flores, 120 - Centro',
+              serviceId: 'srv-1',
+              serviceName: 'Manutenção de Jardim',
+              durationMinutes: 90,
+              price: 320,
+              date: today,
+              startTime: '08:30',
+              endTime: '10:00',
+              startMinutes: 510,
+              endMinutes: 600,
+              status: 'confirmed',
+              notes: 'Manutenção agendada.',
+              assignedGardeners: ['Carlos (Jardineiro 1)', 'Rafael (Jardineiro 2)', 'Marcos (Jardineiro 3)', 'Lucas (Jardineiro 4)']
+            },
+            {
+              id: 'app-2',
+              clientId: 'cli-2',
+              clientName: 'João Pereira',
+              phone: '(15) 99888-2222',
+              phoneDigits: '15998882222',
+              address: 'Av. Brasil, 450 - Jardim América',
+              serviceId: 'srv-2',
+              serviceName: 'Poda e Limpeza',
+              durationMinutes: 120,
+              price: 450,
+              date: curMonth + '-08',
+              startTime: '14:00',
+              endTime: '16:00',
+              startMinutes: 840,
+              endMinutes: 960,
+              status: 'completed',
+              notes: 'Poda concluída.',
+              assignedGardeners: ['Carlos (Jardineiro 1)', 'Rafael (Jardineiro 2)', 'Marcos (Jardineiro 3)', 'Lucas (Jardineiro 4)']
+            },
+            {
+              id: 'app-3',
+              clientId: 'cli-3',
+              clientName: 'Ana Oliveira',
+              phone: '(15) 99777-3333',
+              phoneDigits: '15997773333',
+              address: 'Rua do Sol, 85 - Vila Nova',
+              serviceId: 'srv-3',
+              serviceName: 'Paisagismo e Plantio',
+              durationMinutes: 180,
+              price: 620,
+              date: prevMonth + '-15',
+              startTime: '09:00',
+              endTime: '12:00',
+              startMinutes: 540,
+              endMinutes: 720,
+              status: 'completed',
+              notes: 'Plantio do mês anterior.',
+              assignedGardeners: ['Carlos (Jardineiro 1)', 'Rafael (Jardineiro 2)', 'Marcos (Jardineiro 3)', 'Lucas (Jardineiro 4)']
+            }
+          ]
+        };
+      }
+
+      let state = createSeedData();
+
+      function readStorage(key) {
+        try { return localStorage.getItem(key); } catch (_e) { return null; }
+      }
+      function writeStorage(key, val) {
+        try { localStorage.setItem(key, val); } catch (_e) {}
+      }
+      function readSession() {
+        try { return sessionMemory || sessionStorage.getItem(SESSION_KEY) === '1'; } catch (_e) { return sessionMemory; }
+      }
+      function writeSession(flag) {
+        sessionMemory = Boolean(flag);
+        try {
+          if (flag) sessionStorage.setItem(SESSION_KEY, '1');
+          else sessionStorage.removeItem(SESSION_KEY);
+        } catch (_e) {}
+      }
+
+      function loadState() {
+        try {
+          const raw = readStorage(STORAGE_KEY);
+          if (!raw) {
+            state = createSeedData();
+            saveState();
+            return;
+          }
+          const parsed = JSON.parse(raw);
+          const seed = createSeedData();
+          state = {
+            settings: { ...seed.settings, ...(parsed.settings || {}) },
+            gardeners: Array.isArray(parsed.gardeners) && parsed.gardeners.length === 4 ? parsed.gardeners : seed.gardeners,
+            services: Array.isArray(parsed.services) && parsed.services.length ? parsed.services : seed.services,
+            clients: Array.isArray(parsed.clients) ? parsed.clients : seed.clients,
+            appointments: Array.isArray(parsed.appointments) ? parsed.appointments : seed.appointments
+          };
+        } catch (_e) {
+          state = createSeedData();
+        }
+      }
+
+      function saveState() {
+        writeStorage(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      function notify(msg, type = 'success') {
+        try {
+          const wrap = document.getElementById('toastContainer');
+          if (!wrap) return;
+          const item = document.createElement('div');
+          item.className = 'toast-item toast-' + (type || 'success');
+          item.textContent = msg;
+          wrap.appendChild(item);
+          setTimeout(() => { item.style.opacity = '0'; setTimeout(() => item.remove(), 250); }, 3000);
+        } catch (_e) {}
+      }
+
+      // Normaliza apenas dígitos e remove código de país '55' quando tiver 12 ou 13 dígitos
+      function normalizePhone(raw) {
+        let digits = String(raw || '').replace(/\D/g, '');
+        if (digits.startsWith('55') && (digits.length === 12 || digits.length === 13)) {
+          digits = digits.slice(2);
+        }
+        return digits;
+      }
+
+      function formatPhoneMask(raw) {
+        const d = normalizePhone(raw).slice(0, 11);
+        if (d.length <= 2) return d;
+        if (d.length <= 6) return '(' + d.slice(0, 2) + ') ' + d.slice(2);
+        if (d.length <= 10) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 6) + '-' + d.slice(6);
+        return '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7);
+      }
+
+      function buildCompanyWhatsappUrl(phoneRaw, customUrlRaw) {
+        const cleanUrl = String(customUrlRaw || '').trim();
+        if (cleanUrl && cleanUrl.indexOf('999990000') < 0) return cleanUrl;
+        const digits = normalizePhone(phoneRaw || '');
+        if (digits.length >= 10) {
+          const full = digits.startsWith('55') ? digits : ('55' + digits);
+          return 'https://wa.me/' + full;
+        }
+        return 'https://wa.me/5511996849044';
+      }
+
+      function toMinutes(hhmm) {
+        const parts = String(hhmm || '08:00').split(':').map(Number);
+        return (Number.isFinite(parts[0]) ? parts[0] : 8) * 60 + (Number.isFinite(parts[1]) ? parts[1] : 0);
+      }
+
+      function toHHMM(mins) {
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+      }
+
+      function formatDurationLabel(mins) {
+        const total = Math.max(30, Number(mins) || 120);
+        const h = Math.floor(total / 60);
+        const m = total % 60;
+        if (h > 0 && m > 0) return h + 'h ' + String(m).padStart(2, '0') + 'min';
+        if (h > 0) return h + 'h 00min';
+        return m + 'min';
+      }
+
+      function formatDatePt(iso) {
+        if (!iso || !iso.includes('-')) return '—';
+        const p = iso.split('-');
+        return p[2] + '/' + p[1] + '/' + p[0];
+      }
+
+      function formatCurrencyPt(val) {
+        return (Number(val) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      }
+
+      function isWeekendDate(iso) {
+        if (!iso) return false;
+        const p = iso.split('-').map(Number);
+        const day = new Date(p[0], p[1] - 1, p[2]).getDay();
+        return day === 0 || day === 6;
+      }
+
+      function applyLogoBrand(customSrc) {
+        try {
+          const clean = String(customSrc || '').trim();
+          const fav = document.getElementById('brandFavicon');
+          document.querySelectorAll('.logo-box').forEach(box => {
+            const img = box.querySelector('.brand-custom-img');
+            const svg = box.querySelector('.brand-vector-svg');
+            if (!img || !svg) return;
+            if (!clean) {
+              img.removeAttribute('src');
+              img.classList.add('hidden');
+              svg.classList.remove('hidden');
+              return;
+            }
+            img.onerror = function () {
+              img.removeAttribute('src');
+              img.classList.add('hidden');
+              svg.classList.remove('hidden');
+            };
+            img.onload = function () {
+              img.classList.remove('hidden');
+              svg.classList.add('hidden');
+            };
+            img.src = clean;
+          });
+          if (fav) fav.href = clean || SVG_FAVICON;
+        } catch (_e) {}
+      }
+
+      // ==================== ALTERNÂNCIA À PROVA DE FALHAS ====================
+      function renderAdminVisibility() {
+        try {
+          const authed = readSession();
+          const loginCard = document.getElementById('adminLoginCard');
+          const dashCard = document.getElementById('adminDashboardCard');
+          if (loginCard) loginCard.classList.toggle('hidden', authed);
+          if (dashCard) dashCard.classList.toggle('hidden', !authed);
+          if (authed) {
+            for (const fn of [renderAgendaTab, renderClientsTab, renderServicesTab, renderTeamTab, renderMonthlyTab, fillSettingsInputs]) {
+              try { fn(); } catch (_err) {}
+            }
+          }
+        } catch (_e) {}
+      }
+
+      window.switchToAdmin = function () {
+        try {
+          const vClient = document.getElementById('viewClient');
+          const vAdmin = document.getElementById('viewAdmin');
+          const navClient = document.getElementById('navClientBtn');
+          const navAdmin = document.getElementById('navAdminBtn');
+          if (vClient) vClient.classList.add('hidden');
+          if (vAdmin) vAdmin.classList.remove('hidden');
+          if (navClient) navClient.classList.remove('active');
+          if (navAdmin) navAdmin.classList.add('active');
+          try {
+            if (location.hash !== '#admin') {
+              history.replaceState(null, '', '#admin');
+            }
+          } catch (_e) {}
+          renderAdminVisibility();
+        } catch (_e) {}
+      };
+
+      window.switchToClient = function () {
+        try {
+          const vClient = document.getElementById('viewClient');
+          const vAdmin = document.getElementById('viewAdmin');
+          const navClient = document.getElementById('navClientBtn');
+          const navAdmin = document.getElementById('navAdminBtn');
+          if (vAdmin) vAdmin.classList.add('hidden');
+          if (vClient) vClient.classList.remove('hidden');
+          if (navAdmin) navAdmin.classList.remove('active');
+          if (navClient) navClient.classList.add('active');
+          if (location.hash === '#admin') {
+            try { history.replaceState(null, '', '#cliente'); } catch (_e) { location.hash = '#cliente'; }
+          }
+          renderClientAll();
+        } catch (_e) {}
+      };
+
+      window.openAdminLogin = function () {
+        writeSession(false);
+        window.switchToAdmin();
+      };
+
+      window.loginAdmin = function (userArg, passArg) {
+        try {
+          const uInput = document.getElementById('adminUserInput');
+          const pInput = document.getElementById('adminPassInput');
+          const errEl = document.getElementById('adminLoginError');
+          const userVal = String(userArg !== undefined ? userArg : (uInput ? uInput.value : '')).trim();
+          const passVal = String(passArg !== undefined ? passArg : (pInput ? pInput.value : ''));
+          const expectedUser = (state.settings && state.settings.adminUser) || 'admin';
+          const expectedPass = (state.settings && state.settings.adminPass) || '1234';
+
+          if (userVal === expectedUser && passVal === expectedPass) {
+            if (uInput) uInput.value = userVal;
+            if (pInput) pInput.value = passVal;
+            if (errEl) errEl.classList.add('hidden');
+            writeSession(true);
+            window.switchToAdmin();
+            notify('Acesso liberado ao Painel do Jardineiro.');
+            return true;
+          }
+          if (errEl) errEl.classList.remove('hidden');
+          return false;
+        } catch (_e) {
+          return false;
+        }
+      };
+
+      window.logoutAdmin = function () {
+        try {
+          writeSession(false);
+          const pInput = document.getElementById('adminPassInput');
+          if (pInput) pInput.value = '';
+          renderAdminVisibility();
+          notify('Sessão encerrada.', 'info');
+        } catch (_e) {}
+      };
+
+      window.fillDemoPhone = function (phoneStr) {
+        const inp = document.getElementById('clientPhoneInput');
+        if (inp) {
+          inp.value = phoneStr;
+          handlePhoneRecognition();
+        }
+      };
+
+      // ==================== REGRAS DO CLIENTE ====================
+      function getSelectedService() {
+        if (!state.services.length) return null;
+        return state.services.find(s => s.id === selectedServiceId) || state.services[0];
+      }
+
+      function getServiceDurationMinutes() {
+        if (recognizedClient && Number(recognizedClient.serviceDurationHours) > 0) {
+          return Math.round(Number(recognizedClient.serviceDurationHours) * 60);
+        }
+        const defH = Number(state.settings.defaultDurationHours) || 2;
+        return Math.round(defH * 60);
+      }
+
+      function getActiveGardenersList() {
+        return state.gardeners.filter(g => (g.status || 'active') === 'active');
+      }
+
+      // Exige que TODOS os 4 jardineiros estejam ativos e livres durante todo o intervalo [startMin, endMin)
+      function checkFourGardenersFree(dateStr, startMin, endMin) {
+        const activeTeam = getActiveGardenersList();
+        if (activeTeam.length < 4) {
+          return { ok: false, freeCount: activeTeam.length, text: activeTeam.length + '/4 ativos' };
+        }
+        const dayApps = state.appointments.filter(a => a.date === dateStr && a.status !== 'cancelled');
+        let minFree = 4;
+
+        for (let t = startMin; t < endMin; t += 30) {
+          let busy = 0;
+          for (const app of dayApps) {
+            const aStart = Number.isFinite(Number(app.startMinutes)) ? Number(app.startMinutes) : toMinutes(app.startTime);
+            const aEnd = Number.isFinite(Number(app.endMinutes)) ? Number(app.endMinutes) : (aStart + (Number(app.durationMinutes) || 120));
+            if (t < aEnd && (t + 30) > aStart) {
+              const count = Array.isArray(app.assignedGardeners) && app.assignedGardeners.length ? app.assignedGardeners.length : 4;
+              busy += count;
+            }
+          }
+          const freeNow = Math.max(0, 4 - busy);
+          if (freeNow < minFree) minFree = freeNow;
+        }
+
+        if (minFree < 4) {
+          return { ok: false, freeCount: minFree, text: minFree === 0 ? '4/4 ocupados' : (minFree + '/4 livres') };
+        }
+        return { ok: true, freeCount: 4, text: '4/4 livres' };
+      }
+
+      function renderClientHoursInfo() {
+        const s = state.settings;
+        const days = s.allowWeekends ? 'Seg a Dom' : 'Seg a Sex';
+        const hEl = document.getElementById('clientHoursLabel');
+        const lEl = document.getElementById('clientLunchLabel');
+        if (hEl) hEl.textContent = days + ' • ' + s.startHour + ' às ' + s.endHour;
+        if (lEl) lEl.textContent = 'Almoço: ' + s.lunchStart + ' às ' + s.lunchEnd + ' • 4 jardineiros';
+      }
+
+      function renderClientServicesList() {
+        const box = document.getElementById('clientServicesList');
+        if (!box) return;
+        const cur = getSelectedService();
+        if (cur) selectedServiceId = cur.id;
+
+        box.innerHTML = state.services.map(srv => {
+          const active = cur && cur.id === srv.id;
+          return (
+            '<button type="button" class="service-card ' + (active ? 'selected' : '') + '" data-pick-srv="' + srv.id + '">' +
+              '<div>' +
+                '<div class="service-name">' + srv.name + '</div>' +
+                (srv.description ? '<div class="service-desc">' + srv.description + '</div>' : '') +
+              '</div>' +
+              '<span class="pill-tag">' + (active ? 'Selecionado' : 'Selecionar') + '</span>' +
+            '</button>'
+          );
+        }).join('');
+
+        box.querySelectorAll('[data-pick-srv]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectedServiceId = btn.dataset.pickSrv;
+            renderClientServicesList();
+            updateClientSummary();
+          });
+        });
+      }
+
+      function handlePhoneRecognition() {
+        const phoneInp = document.getElementById('clientPhoneInput');
+        const nameInp = document.getElementById('clientNameInput');
+        const addrInp = document.getElementById('clientAddressInput');
+        const card = document.getElementById('recognizedClientCard');
+        const badge = document.getElementById('clientDurationBadge');
+        if (!phoneInp) return;
+
+        const masked = formatPhoneMask(phoneInp.value);
+        if (phoneInp.value !== masked) phoneInp.value = masked;
+
+        const digits = normalizePhone(masked);
+        const prevId = recognizedClient ? recognizedClient.id : null;
+        const found = digits.length >= 8
+          ? state.clients.find(c => normalizePhone(c.phoneDigits || c.phone) === digits) || null
+          : null;
+
+        recognizedClient = found;
+
+        if (found) {
+          if (found.name && nameInp) nameInp.value = found.name;
+          if (found.address && addrInp) addrInp.value = found.address;
+          const durMins = getServiceDurationMinutes();
+          if (card) {
+            card.className = 'recognized-box stack-sm';
+            card.innerHTML =
+              '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+                '<strong style="text-transform:uppercase;font-size:11px;color:var(--green-dark);">Cliente reconhecido pelo celular</strong>' +
+                '<span class="pill-tag" style="background:var(--green-dark);color:#fff;">Duração: ' + formatDurationLabel(durMins) + '</span>' +
+              '</div>' +
+              '<div><strong>' + found.name + '</strong> • ' + found.phone + '</div>' +
+              '<div>' + (found.address || 'Endereço cadastrado') + '</div>';
+            card.classList.remove('hidden');
+          }
+        } else if (card) {
+          card.classList.add('hidden');
+          card.innerHTML = '';
+        }
+
+        const durMins = getServiceDurationMinutes();
+        if (badge) {
+          badge.textContent = 'Duração do serviço: ' + formatDurationLabel(durMins) + (recognizedClient ? ' (do cliente)' : ' (padrão)');
+        }
+
+        const nextId = recognizedClient ? recognizedClient.id : null;
+        if (prevId !== nextId) {
+          selectedStartMinutes = null;
+        } else if (selectedStartMinutes !== null) {
+          const dStr = document.getElementById('clientDateInput').value;
+          const endM = selectedStartMinutes + durMins;
+          const wEnd = toMinutes(state.settings.endHour);
+          const lStart = toMinutes(state.settings.lunchStart);
+          const lEnd = toMinutes(state.settings.lunchEnd);
+          const check = checkFourGardenersFree(dStr, selectedStartMinutes, endM);
+          if (endM > wEnd || (selectedStartMinutes < lEnd && endM > lStart) || !check.ok) {
+            selectedStartMinutes = null;
+          }
+        }
+
+        renderClientSlotsGrid();
+        updateClientSummary();
+      }
+
+      function renderClientSlotsGrid() {
+        const grid = document.getElementById('clientSlotsGrid');
+        const dateStr = document.getElementById('clientDateInput').value;
+        const wkBox = document.getElementById('weekendNotice');
+        const confirmBox = document.getElementById('confirmBox');
+        const hint = document.getElementById('slotHint');
+        if (!grid) return;
+
+        const durMins = getServiceDurationMinutes();
+        const badge = document.getElementById('clientDurationBadge');
+        if (badge) {
+          badge.textContent = 'Duração do serviço: ' + formatDurationLabel(durMins) + (recognizedClient ? ' (do cliente)' : ' (padrão)');
+        }
+
+        if (!state.settings.allowWeekends && isWeekendDate(dateStr)) {
+          if (wkBox) {
+            wkBox.textContent = 'Atendimento de segunda a sexta-feira. Finais de semana estão bloqueados por padrão.';
+            wkBox.classList.remove('hidden');
+          }
+          grid.innerHTML = '<div class="alert-gold" style="grid-column:1/-1;text-align:center;">Fim de semana bloqueado. Selecione um dia útil.</div>';
+          if (confirmBox) confirmBox.classList.add('hidden');
+          if (hint) hint.classList.add('hidden');
+          return;
+        }
+        if (wkBox) wkBox.classList.add('hidden');
+
+        const wStart = toMinutes(state.settings.startHour);
+        const wEnd = toMinutes(state.settings.endHour);
+        const lStart = toMinutes(state.settings.lunchStart);
+        const lEnd = toMinutes(state.settings.lunchEnd);
+
+        const frag = document.createDocumentFragment();
+        for (let t = wStart; t < wEnd; t += 30) {
+          const endM = t + durMins;
+          const isLunchSlot = t >= lStart && t < lEnd;
+          const crossesLunch = t < lEnd && endM > lStart;
+          const pastEnd = endM > wEnd;
+          const teamCheck = checkFourGardenersFree(dateStr, t, endM);
+
+          const blocked = isLunchSlot || crossesLunch || pastEnd || !teamCheck.ok;
+          let tagText = 'Livre (4/4)';
+          if (isLunchSlot) tagText = 'Almoço';
+          else if (!teamCheck.ok) tagText = teamCheck.text;
+          else if (crossesLunch) tagText = 'Invade almoço';
+          else if (pastEnd) tagText = 'Após ' + state.settings.endHour;
+
+          const isStart = selectedStartMinutes === t;
+          const isSpan = selectedStartMinutes !== null && t > selectedStartMinutes && t < (selectedStartMinutes + durMins);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'slot-btn';
+          if (isStart) btn.classList.add('start');
+          else if (isSpan) btn.classList.add('span');
+          else if (isLunchSlot) { btn.classList.add('lunch'); btn.disabled = true; }
+          else if (blocked) { btn.classList.add('blocked'); btn.disabled = true; }
+
+          btn.innerHTML =
+            '<span class="slot-time">' + toHHMM(t) + '</span>' +
+            '<span class="slot-sub">' + (isStart ? 'Início' : isSpan ? 'Duração' : tagText) + '</span>';
+
+          if (!btn.disabled) {
+            btn.addEventListener('click', () => {
+              selectedStartMinutes = t;
+              renderClientSlotsGrid();
+              updateClientSummary();
+            });
+          }
+          frag.appendChild(btn);
+        }
+
+        grid.innerHTML = '';
+        grid.appendChild(frag);
+
+        if (selectedStartMinutes !== null) {
+          const srv = getSelectedService();
+          const endM = selectedStartMinutes + durMins;
+          if (confirmBox) confirmBox.classList.remove('hidden');
+          if (hint) hint.classList.add('hidden');
+          document.getElementById('confirmWindowTitle').textContent = 'Das ' + toHHMM(selectedStartMinutes) + ' às ' + toHHMM(endM);
+          document.getElementById('confirmWindowSub').textContent =
+            (srv ? srv.name : 'Serviço') + ' • ' + formatDatePt(dateStr) + ' • ' + formatDurationLabel(durMins);
+        } else {
+          if (confirmBox) confirmBox.classList.add('hidden');
+          if (hint) hint.classList.remove('hidden');
+        }
+      }
+
+      function updateClientSummary() {
+        const srv = getSelectedService();
+        const durMins = getServiceDurationMinutes();
+        const dateStr = document.getElementById('clientDateInput').value;
+        const nameVal = (document.getElementById('clientNameInput').value || (recognizedClient && recognizedClient.name) || '').trim();
+        const phoneVal = (document.getElementById('clientPhoneInput').value || (recognizedClient && recognizedClient.phone) || '').trim();
+        const addrVal = (document.getElementById('clientAddressInput').value || (recognizedClient && recognizedClient.address) || '').trim();
+
+        document.getElementById('liveSummaryDurationPill').textContent = formatDurationLabel(durMins);
+        document.getElementById('sumService').textContent = srv ? srv.name : '—';
+        document.getElementById('sumDate').textContent = formatDatePt(dateStr);
+        document.getElementById('sumDuration').textContent = formatDurationLabel(durMins);
+        document.getElementById('sumName').textContent = nameVal || '—';
+        document.getElementById('sumPhone').textContent = phoneVal || '—';
+        document.getElementById('sumAddress').textContent = addrVal || '—';
+
+        if (selectedStartMinutes !== null && dateStr) {
+          const endM = selectedStartMinutes + durMins;
+          const chk = checkFourGardenersFree(dateStr, selectedStartMinutes, endM);
+          document.getElementById('sumWindow').textContent = toHHMM(selectedStartMinutes) + ' às ' + toHHMM(endM);
+          document.getElementById('sumTeam').textContent = chk.ok ? '4 jardineiros livres' : chk.text;
+        } else {
+          document.getElementById('sumWindow').textContent = 'Escolha um horário';
+          const chk0 = checkFourGardenersFree(dateStr, toMinutes(state.settings.startHour), toMinutes(state.settings.startHour) + 30);
+          document.getElementById('sumTeam').textContent = chk0.ok ? '4 jardineiros livres' : chk0.text;
+        }
+      }
+
+      function confirmClientBooking() {
+        try {
+          const srv = getSelectedService();
+          const dateStr = document.getElementById('clientDateInput').value;
+          const name = document.getElementById('clientNameInput').value.trim();
+          const phone = formatPhoneMask(document.getElementById('clientPhoneInput').value);
+          const digits = normalizePhone(phone);
+          const address = document.getElementById('clientAddressInput').value.trim();
+
+          if (!srv) { notify('Selecione um serviço.', 'error'); return; }
+          if (!dateStr || selectedStartMinutes === null) { notify('Escolha uma data e um horário disponível.', 'error'); return; }
+          if (!name || digits.length < 8 || !address) { notify('Preencha nome, celular válido e endereço.', 'error'); return; }
+          if (!state.settings.allowWeekends && isWeekendDate(dateStr)) { notify('Finais de semana estão bloqueados.', 'error'); return; }
+
+          const existing = state.clients.find(c => normalizePhone(c.phoneDigits || c.phone) === digits) || null;
+          if (existing) recognizedClient = existing;
+
+          const durMins = getServiceDurationMinutes();
+          const startM = selectedStartMinutes;
+          const endM = startM + durMins;
+          const wEnd = toMinutes(state.settings.endHour);
+          const lStart = toMinutes(state.settings.lunchStart);
+          const lEnd = toMinutes(state.settings.lunchEnd);
+
+          if (endM > wEnd) { notify('O término ultrapassa o horário de encerramento.', 'error'); return; }
+          if (startM < lEnd && endM > lStart) { notify('O período invade o horário de almoço.', 'error'); return; }
+
+          const teamCheck = checkFourGardenersFree(dateStr, startM, endM);
+          if (!teamCheck.ok) { notify('Horário indisponível para a equipe completa de 4 jardineiros.', 'error'); return; }
+
+          let clientRef = existing;
+          if (clientRef) {
+            clientRef.name = name;
+            clientRef.phone = phone;
+            clientRef.phoneDigits = digits;
+            clientRef.address = address;
+          } else {
+            clientRef = {
+              id: 'cli-' + Date.now(),
+              name,
+              phone,
+              phoneDigits: digits,
+              address,
+              serviceDurationHours: Number(state.settings.defaultDurationHours) || 2,
+              monthlyFee: 0,
+              notes: ''
+            };
+            state.clients.push(clientRef);
+          }
+
+          const internalPrice = existing ? (Number(existing.monthlyFee) || 0) : 0;
+          const teamNames = getActiveGardenersList().slice(0, 4).map(g => g.name);
+
+          const record = {
+            id: 'app-' + Date.now(),
+            clientId: clientRef.id,
+            clientName: name,
+            phone,
+            phoneDigits: digits,
+            address,
+            serviceId: srv.id,
+            serviceName: srv.name,
+            durationMinutes: durMins,
+            price: internalPrice,
+            date: dateStr,
+            startTime: toHHMM(startM),
+            endTime: toHHMM(endM),
+            startMinutes: startM,
+            endMinutes: endM,
+            status: 'confirmed',
+            notes: '',
+            assignedGardeners: teamNames
+          };
+
+          state.appointments.push(record);
+          saveState();
+
+          selectedStartMinutes = null;
+          renderClientSlotsGrid();
+          updateClientSummary();
+
+          // Confirmação sem valores em R$ na área do cliente
+          document.getElementById('successDetailsBox').innerHTML =
+            '<div><strong>Serviço:</strong> ' + record.serviceName + '</div>' +
+            '<div><strong>Data:</strong> ' + formatDatePt(record.date) + '</div>' +
+            '<div><strong>Horário:</strong> ' + record.startTime + ' às ' + record.endTime + '</div>' +
+            '<div><strong>Duração:</strong> ' + formatDurationLabel(record.durationMinutes) + '</div>' +
+            '<div><strong>Cliente:</strong> ' + record.clientName + '</div>' +
+            '<div><strong>Celular:</strong> ' + record.phone + '</div>' +
+            '<div><strong>Endereço:</strong> ' + record.address + '</div>';
+
+          const textMsg = encodeURIComponent(
+            'Olá! Agendamento confirmado na *Jardinagem e Construção*:\n' +
+            '• Serviço: ' + record.serviceName + '\n' +
+            '• Data: ' + formatDatePt(record.date) + '\n' +
+            '• Horário: ' + record.startTime + ' às ' + record.endTime + '\n' +
+            '• Duração: ' + formatDurationLabel(record.durationMinutes) + '\n' +
+            '• Cliente: ' + record.clientName + '\n' +
+            '• Celular: ' + record.phone + '\n' +
+            '• Endereço: ' + record.address
+          );
+
+          const cleanWaBase = buildCompanyWhatsappUrl(state.settings.whatsappPhone, state.settings.whatsappUrl);
+          const waHref = cleanWaBase.indexOf('?') >= 0 ? cleanWaBase + '&text=' + textMsg : cleanWaBase + '?text=' + textMsg;
+          document.getElementById('waConfirmLink').href = waHref;
+          document.getElementById('bookingSuccessModal').classList.remove('hidden');
+          notify('Agendamento confirmado!');
+        } catch (_e) {
+          notify('Erro ao confirmar agendamento.', 'error');
+        }
+      }
+
+      function renderClientAll() {
+        renderClientHoursInfo();
+        renderClientServicesList();
+        renderClientSlotsGrid();
+        updateClientSummary();
+      }
+
+      // ==================== PAINEL DO JARDINEIRO ====================
+      function activateAdminSubtab(tabName) {
+        document.querySelectorAll('.subtab-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.tab === tabName);
+        });
+        ['agenda', 'clients', 'services', 'team', 'monthly', 'settings'].forEach(p => {
+          const el = document.getElementById('panel-' + p);
+          if (el) el.classList.toggle('hidden', p !== tabName);
+        });
+        if (tabName === 'agenda') renderAgendaTab();
+        if (tabName === 'clients') renderClientsTab();
+        if (tabName === 'services') renderServicesTab();
+        if (tabName === 'team') renderTeamTab();
+        if (tabName === 'monthly') renderMonthlyTab();
+        if (tabName === 'settings') fillSettingsInputs();
+      }
+
+      function statusTagHtml(st) {
+        if (st === 'completed') return '<span class="pill-tag" style="background:#d6f3d3;color:#194d1e;">Concluído</span>';
+        if (st === 'cancelled') return '<span class="pill-tag" style="background:#fee2e2;color:#991b1b;">Cancelado</span>';
+        return '<span class="pill-tag" style="background:#fef3c7;color:#78350f;">Confirmado</span>';
+      }
+
+      function renderAgendaTab() {
+        const box = document.getElementById('agendaListBox');
+        if (!box) return;
+        const dFilter = document.getElementById('agendaDateFilter').value;
+        const sFilter = document.getElementById('agendaStatusFilter').value;
+
+        const rows = state.appointments
+          .filter(a => (agendaAllDays ? true : a.date === dFilter) && (sFilter === 'all' ? true : a.status === sFilter))
+          .sort((a, b) => (a.date + (a.startTime || '')).localeCompare(b.date + (b.startTime || '')));
+
+        if (!rows.length) {
+          box.innerHTML = '<div class="card" style="text-align:center;color:var(--text-muted);font-size:12px;">Nenhum atendimento encontrado.</div>';
+          return;
+        }
+
+        box.innerHTML = rows.map(a => {
+          const teamTxt = Array.isArray(a.assignedGardeners) && a.assignedGardeners.length ? a.assignedGardeners.join(', ') : 'Equipe (4 jardineiros)';
+          return (
+            '<div class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">' +
+              '<div style="display:flex;gap:12px;align-items:flex-start;">' +
+                '<div class="recognized-box" style="text-align:center;min-width:108px;">' +
+                  '<div style="font-size:11px;font-weight:700;color:var(--green-dark);">' + formatDatePt(a.date) + '</div>' +
+                  '<div style="font-size:14px;font-weight:800;">' + a.startTime + ' - ' + a.endTime + '</div>' +
+                '</div>' +
+                '<div>' +
+                  '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">' +
+                    '<strong>' + a.serviceName + '</strong> ' + statusTagHtml(a.status) +
+                    '<strong style="color:var(--green-dark);font-size:12px;">' + formatCurrencyPt(a.price) + '</strong>' +
+                  '</div>' +
+                  '<div style="font-size:12px;margin-top:2px;"><strong>' + a.clientName + '</strong> • ' + a.phone + ' • ' + formatDurationLabel(a.durationMinutes) + '</div>' +
+                  '<div class="helper-text" style="margin:2px 0 0;">' + (a.address || '') + ' • ' + teamTxt + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
+                (a.status !== 'completed' ? '<button type="button" class="btn btn-outline btn-sm" data-done-app="' + a.id + '">Concluir</button>' : '') +
+                (a.status !== 'cancelled' ? '<button type="button" class="btn btn-outline btn-sm" data-cancel-app="' + a.id + '">Cancelar</button>' : '') +
+                '<button type="button" class="btn btn-danger btn-sm" data-del-app="' + a.id + '">Excluir</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        box.querySelectorAll('[data-done-app]').forEach(b => b.addEventListener('click', () => {
+          const item = state.appointments.find(x => x.id === b.dataset.doneApp);
+          if (item) { item.status = 'completed'; saveState(); renderAgendaTab(); renderMonthlyTab(); notify('Atendimento concluído.'); }
+        }));
+        box.querySelectorAll('[data-cancel-app]').forEach(b => b.addEventListener('click', () => {
+          const item = state.appointments.find(x => x.id === b.dataset.cancelApp);
+          if (item) { item.status = 'cancelled'; saveState(); renderAgendaTab(); renderClientSlotsGrid(); renderMonthlyTab(); notify('Atendimento cancelado e horário liberado.'); }
+        }));
+        box.querySelectorAll('[data-del-app]').forEach(b => b.addEventListener('click', () => {
+          state.appointments = state.appointments.filter(x => x.id !== b.dataset.delApp);
+          saveState(); renderAgendaTab(); renderClientSlotsGrid(); renderMonthlyTab(); notify('Atendimento excluído.');
+        }));
+      }
+
+      function getClientHistoryList(cli) {
+        const dig = normalizePhone(cli.phoneDigits || cli.phone);
+        return state.appointments
+          .filter(a => a.clientId === cli.id || (dig && normalizePhone(a.phoneDigits || a.phone) === dig))
+          .sort((a, b) => (b.date + (b.startTime || '')).localeCompare(a.date + (a.startTime || '')));
+      }
+
+      function renderClientsTab() {
+        const grid = document.getElementById('clientsCardsGrid');
+        if (!grid) return;
+        const q = (document.getElementById('clientSearchInput').value || '').toLowerCase().trim();
+        const qDig = normalizePhone(q);
+        document.getElementById('clientsTotalSpan').textContent = state.clients.length;
+
+        const list = state.clients.filter(c => {
+          if (!q) return true;
+          const byName = (c.name || '').toLowerCase().includes(q);
+          const byPhone = qDig ? normalizePhone(c.phone || '').includes(qDig) : false;
+          return byName || byPhone;
+        });
+
+        if (!list.length) {
+          grid.innerHTML = '<div class="card" style="grid-column:1/-1;text-align:center;color:var(--text-muted);font-size:12px;">Nenhum cliente encontrado.</div>';
+          return;
+        }
+
+        grid.innerHTML = list.map(c => {
+          const hist = getClientHistoryList(c);
+          const valid = hist.filter(x => x.status !== 'cancelled');
+          const sumVal = valid.reduce((acc, r) => acc + (Number(r.price) || 0), 0);
+          const durMins = Math.round((Number(c.serviceDurationHours) || Number(state.settings.defaultDurationHours) || 2) * 60);
+          return (
+            '<div class="card stack-sm">' +
+              '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">' +
+                '<strong style="font-size:15px;">' + c.name + '</strong>' +
+                '<div style="display:flex;gap:4px;flex-wrap:wrap;">' +
+                  '<span class="pill-tag">' + formatDurationLabel(durMins) + '</span>' +
+                  '<span class="duration-pill" style="padding:3px 9px;font-size:11px;">' + formatCurrencyPt(c.monthlyFee) + '/mês</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="helper-text" style="margin:0;">' + c.phone + ' • ' + (c.address || 'Sem endereço') + '</div>' +
+              (c.notes ? '<div class="recognized-box" style="padding:8px 10px;font-size:11px;">' + c.notes + '</div>' : '') +
+              '<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #edf6ec;padding-top:10px;">' +
+                '<span style="font-size:12px;font-weight:700;color:var(--green-dark);">' + valid.length + ' atend. • ' + formatCurrencyPt(sumVal) + '</span>' +
+                '<button type="button" class="btn btn-primary btn-sm" data-open-ficha="' + c.id + '">Ficha e Histórico</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        grid.querySelectorAll('[data-open-ficha]').forEach(b => b.addEventListener('click', () => openFichaModal(b.dataset.openFicha)));
+      }
+
+      function openClientModal(cliObj) {
+        document.getElementById('editClientId').value = cliObj ? cliObj.id : '';
+        document.getElementById('mCliName').value = cliObj ? cliObj.name : '';
+        document.getElementById('mCliPhone').value = cliObj ? cliObj.phone : '';
+        document.getElementById('mCliAddress').value = cliObj ? (cliObj.address || '') : '';
+        document.getElementById('mCliHours').value = cliObj ? (Number(cliObj.serviceDurationHours) || Number(state.settings.defaultDurationHours) || 2) : (Number(state.settings.defaultDurationHours) || 2);
+        document.getElementById('mCliFee').value = cliObj ? (Number(cliObj.monthlyFee) || 0) : 300;
+        document.getElementById('mCliNotes').value = cliObj ? (cliObj.notes || '') : '';
+        document.getElementById('clientEditModalTitle').textContent = cliObj ? 'Editar Cliente' : 'Novo Cliente';
+        document.getElementById('clientEditModal').classList.remove('hidden');
+      }
+
+      function openFichaModal(cliId) {
+        const cli = state.clients.find(c => c.id === cliId);
+        if (!cli) return;
+        activeFichaClientId = cli.id;
+
+        const hist = getClientHistoryList(cli);
+        const valid = hist.filter(x => x.status !== 'cancelled');
+        const totalCharged = valid.reduce((s, r) => s + (Number(r.price) || 0), 0);
+        const durMins = Math.round((Number(cli.serviceDurationHours) || Number(state.settings.defaultDurationHours) || 2) * 60);
+
+        document.getElementById('fichaClientName').textContent = cli.name;
+        document.getElementById('fichaClientSub').textContent = cli.phone + ' • ' + (cli.address || 'Sem endereço');
+        document.getElementById('fichaFeeVal').textContent = formatCurrencyPt(cli.monthlyFee) + ' / mês';
+        document.getElementById('fichaDurVal').textContent = 'Duração: ' + formatDurationLabel(durMins);
+        document.getElementById('fichaCountVal').textContent = String(valid.length);
+        document.getElementById('fichaTotalVal').textContent = formatCurrencyPt(totalCharged);
+        document.getElementById('fichaNotesInput').value = cli.notes || '';
+        document.getElementById('manualHistForm').classList.add('hidden');
+
+        const srvSelect = document.getElementById('mhService');
+        srvSelect.innerHTML = state.services.map(s => '<option value="' + s.id + '">' + s.name + '</option>').join('');
+
+        const histBox = document.getElementById('fichaHistoryList');
+        if (!hist.length) {
+          histBox.innerHTML = '<div class="recognized-box" style="text-align:center;">Nenhum atendimento registrado.</div>';
+        } else {
+          histBox.innerHTML = hist.map(item => (
+            '<div class="card" style="padding:12px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">' +
+              '<div>' +
+                '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">' +
+                  '<strong>' + formatDatePt(item.date) + ' • ' + (item.startTime || '08:00') + '</strong>' +
+                  '<span style="color:var(--green-dark);font-weight:700;font-size:12px;">' + item.serviceName + '</span>' +
+                  statusTagHtml(item.status) +
+                '</div>' +
+                '<div style="font-size:12px;margin-top:2px;">Valor: <strong>' + formatCurrencyPt(item.price) + '</strong>' + (item.notes ? ' • ' + item.notes : '') + '</div>' +
+              '</div>' +
+              '<div style="display:flex;gap:6px;">' +
+                '<button type="button" class="btn btn-outline btn-sm" data-edit-h="' + item.id + '">Editar</button>' +
+                '<button type="button" class="btn btn-danger btn-sm" data-del-h="' + item.id + '">Excluir</button>' +
+              '</div>' +
+            '</div>'
+          )).join('');
+
+          histBox.querySelectorAll('[data-edit-h]').forEach(b => b.addEventListener('click', () => {
+            const rec = state.appointments.find(a => a.id === b.dataset.editH);
+            if (!rec) return;
+            document.getElementById('editHistId').value = rec.id;
+            document.getElementById('manualHistTitle').textContent = 'Editar Lançamento';
+            document.getElementById('mhDate').value = rec.date;
+            document.getElementById('mhTime').value = rec.startTime || '09:00';
+            if (rec.serviceId) srvSelect.value = rec.serviceId;
+            document.getElementById('mhPrice').value = Number(rec.price) || 0;
+            document.getElementById('mhStatus').value = rec.status || 'completed';
+            document.getElementById('mhNotes').value = rec.notes || '';
+            document.getElementById('manualHistForm').classList.remove('hidden');
+          }));
+
+          histBox.querySelectorAll('[data-del-h]').forEach(b => b.addEventListener('click', () => {
+            state.appointments = state.appointments.filter(a => a.id !== b.dataset.delH);
+            saveState();
+            openFichaModal(cli.id);
+            renderClientsTab();
+            renderAgendaTab();
+            renderMonthlyTab();
+            notify('Registro removido.');
+          }));
+        }
+
+        document.getElementById('clientFichaModal').classList.remove('hidden');
+      }
+
+      function renderServicesTab() {
+        const box = document.getElementById('servicesListBox');
+        if (!box) return;
+        box.innerHTML = state.services.map(s => (
+          '<div class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">' +
+            '<div>' +
+              '<strong>' + s.name + '</strong> <span class="pill-tag" style="margin-left:6px;">Padrão: ' + formatDurationLabel(Math.round((Number(s.defaultHours) || 2) * 60)) + '</span>' +
+              (s.description ? '<div class="helper-text" style="margin:4px 0 0;">' + s.description + '</div>' : '') +
+            '</div>' +
+            '<div style="display:flex;gap:6px;">' +
+              '<button type="button" class="btn btn-outline btn-sm" data-edit-srv="' + s.id + '">Editar</button>' +
+              '<button type="button" class="btn btn-danger btn-sm" data-del-srv="' + s.id + '">Excluir</button>' +
+            '</div>' +
+          '</div>'
+        )).join('');
+
+        box.querySelectorAll('[data-edit-srv]').forEach(b => b.addEventListener('click', () => {
+          const s = state.services.find(x => x.id === b.dataset.editSrv);
+          if (!s) return;
+          document.getElementById('editServiceId').value = s.id;
+          document.getElementById('serviceNameInput').value = s.name;
+          document.getElementById('serviceDefaultHoursInput').value = Number(s.defaultHours) || 2;
+          document.getElementById('serviceDescInput').value = s.description || '';
+          document.getElementById('serviceFormTitle').textContent = 'Editar Serviço';
+          document.getElementById('cancelServiceEditBtn').classList.remove('hidden');
+        }));
+
+        box.querySelectorAll('[data-del-srv]').forEach(b => b.addEventListener('click', () => {
+          if (state.services.length <= 1) { notify('Mantenha pelo menos 1 serviço.', 'error'); return; }
+          state.services = state.services.filter(x => x.id !== b.dataset.delSrv);
+          saveState();
+          renderServicesTab();
+          renderClientServicesList();
+          notify('Serviço removido.');
+        }));
+      }
+
+      function renderTeamTab() {
+        const box = document.getElementById('teamListBox');
+        if (!box) return;
+        box.innerHTML = state.gardeners.map(g => (
+          '<div class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">' +
+            '<div style="display:flex;flex-wrap:wrap;gap:10px;flex:1;min-width:240px;">' +
+              '<input type="text" data-g-name="' + g.id + '" value="' + g.name + '" style="flex:1;min-width:180px;" />' +
+              '<select data-g-status="' + g.id + '" style="width:auto;">' +
+                '<option value="active" ' + ((g.status || 'active') === 'active' ? 'selected' : '') + '>Ativo</option>' +
+                '<option value="dayoff" ' + (g.status === 'dayoff' ? 'selected' : '') + '>Folga</option>' +
+                '<option value="absent" ' + (g.status === 'absent' ? 'selected' : '') + '>Ausente</option>' +
+              '</select>' +
+            '</div>' +
+            '<button type="button" class="btn btn-primary btn-sm" data-save-g="' + g.id + '">Salvar</button>' +
+          '</div>'
+        )).join('');
+
+        box.querySelectorAll('[data-save-g]').forEach(b => b.addEventListener('click', () => {
+          const id = b.dataset.saveG;
+          const g = state.gardeners.find(x => x.id === id);
+          if (!g) return;
+          g.name = (box.querySelector('[data-g-name="' + id + '"]').value || '').trim() || g.name;
+          g.status = box.querySelector('[data-g-status="' + id + '"]').value || 'active';
+          saveState();
+          renderTeamTab();
+          renderClientSlotsGrid();
+          updateClientSummary();
+          notify('Jardineiro atualizado.');
+        }));
+      }
+
+      function renderMonthlyTab() {
+        const monthVal = document.getElementById('monthlyMonthInput').value || todayISO().slice(0, 7);
+        const stFilter = document.getElementById('monthlyStatusFilter').value;
+
+        const inMonth = state.appointments.filter(a => (a.date || '').indexOf(monthVal) === 0);
+        const conf = inMonth.filter(a => a.status === 'confirmed').length;
+        const comp = inMonth.filter(a => a.status === 'completed').length;
+        const canc = inMonth.filter(a => a.status === 'cancelled').length;
+
+        const valid = inMonth.filter(a => a.status !== 'cancelled');
+        const revenue = valid.reduce((acc, r) => acc + (Number(r.price) || 0), 0);
+        const avgTicket = valid.length ? revenue / valid.length : 0;
+
+        const mapCount = {};
+        valid.forEach(a => {
+          const k = a.serviceName || 'Serviço';
+          mapCount[k] = (mapCount[k] || 0) + 1;
+        });
+        let topSrv = '—';
+        let topQty = 0;
+        Object.keys(mapCount).forEach(k => {
+          if (mapCount[k] > topQty) { topSrv = k; topQty = mapCount[k]; }
+        });
+
+        document.getElementById('kpiTotalCount').textContent = String(inMonth.length);
+        document.getElementById('kpiStatusLine').textContent = 'Confirmados: ' + conf + ' • Concluídos: ' + comp + ' • Cancelados: ' + canc;
+        document.getElementById('kpiRevenueVal').textContent = formatCurrencyPt(revenue);
+        document.getElementById('kpiTicketVal').textContent = formatCurrencyPt(avgTicket);
+        document.getElementById('kpiTopServiceLine').textContent = topQty > 0 ? ('Mais realizado: ' + topSrv + ' (' + topQty + ')') : 'Mais realizado: —';
+
+        const rows = inMonth
+          .filter(a => stFilter === 'all' ? true : a.status === stFilter)
+          .sort((a, b) => (b.date + (b.startTime || '')).localeCompare(a.date + (a.startTime || '')));
+
+        const tbody = document.getElementById('monthlyTableBody');
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px;">Nenhum registro no mês.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = rows.map(r => (
+          '<tr>' +
+            '<td><strong>' + formatDatePt(r.date) + '</strong> ' + (r.startTime || '') + '</td>' +
+            '<td><strong>' + r.clientName + '</strong></td>' +
+            '<td>' + r.serviceName + '</td>' +
+            '<td><strong>' + formatCurrencyPt(r.price) + '</strong></td>' +
+            '<td>' + statusTagHtml(r.status) + '</td>' +
+            '<td>' + (r.notes || '—') + '</td>' +
+          '</tr>'
+        )).join('');
+      }
+
+      function fillSettingsInputs() {
+        const s = state.settings;
+        document.getElementById('shareLinkField').value = location.href || 'index.html';
+        document.getElementById('cfgStartTime').value = s.startHour || '08:00';
+        document.getElementById('cfgEndTime').value = s.endHour || '18:00';
+        document.getElementById('cfgLunchStart').value = s.lunchStart || '12:00';
+        document.getElementById('cfgLunchEnd').value = s.lunchEnd || '13:00';
+        document.getElementById('cfgDefaultDur').value = Number(s.defaultDurationHours) || 2;
+        document.getElementById('cfgWeekends').checked = Boolean(s.allowWeekends);
+        document.getElementById('cfgWaPhone').value = s.whatsappPhone || '(11) 99684-9044';
+        document.getElementById('cfgWaUrl').value = buildCompanyWhatsappUrl(s.whatsappPhone || '(11) 99684-9044', s.whatsappUrl);
+        document.getElementById('cfgAdminUser').value = s.adminUser || 'admin';
+        document.getElementById('cfgAdminPass').value = s.adminPass || '1234';
+        document.getElementById('cfgLogoSrc').value = s.customLogo || '';
+        document.getElementById('cfgFirestoreJson').value = s.firestoreConfig || '';
+      }
+
+      // ==================== EVENTOS E INICIALIZAÇÃO ====================
+      function bindEvents() {
+        const navClientBtn = document.getElementById('navClientBtn');
+        const navAdminBtn = document.getElementById('navAdminBtn');
+        if (navClientBtn) navClientBtn.addEventListener('click', function () { window.switchToClient(); });
+        if (navAdminBtn) navAdminBtn.addEventListener('click', function () { window.switchToAdmin(); });
+        const tISO = todayISO();
+        const cDate = document.getElementById('clientDateInput');
+        cDate.value = tISO;
+        cDate.min = tISO;
+        document.getElementById('agendaDateFilter').value = tISO;
+        document.getElementById('monthlyMonthInput').value = tISO.slice(0, 7);
+
+        cDate.addEventListener('change', () => { selectedStartMinutes = null; renderClientSlotsGrid(); updateClientSummary(); });
+        document.getElementById('clientPhoneInput').addEventListener('input', handlePhoneRecognition);
+        document.getElementById('clientNameInput').addEventListener('input', updateClientSummary);
+        document.getElementById('clientAddressInput').addEventListener('input', updateClientSummary);
+        document.getElementById('confirmBookingBtn').addEventListener('click', confirmClientBooking);
+        document.getElementById('closeSuccessModalBtn').addEventListener('click', () => document.getElementById('bookingSuccessModal').classList.add('hidden'));
+
+        document.getElementById('adminLoginForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          window.loginAdmin(document.getElementById('adminUserInput').value, document.getElementById('adminPassInput').value);
+        });
+
+        document.querySelectorAll('.subtab-btn').forEach(b => b.addEventListener('click', () => activateAdminSubtab(b.dataset.tab)));
+
+        document.getElementById('agendaDateFilter').addEventListener('change', () => { agendaAllDays = false; renderAgendaTab(); });
+        document.getElementById('agendaStatusFilter').addEventListener('change', renderAgendaTab);
+        document.getElementById('agendaAllDaysBtn').addEventListener('click', () => { agendaAllDays = !agendaAllDays; renderAgendaTab(); });
+
+        document.getElementById('clientSearchInput').addEventListener('input', renderClientsTab);
+        document.getElementById('newClientModalBtn').addEventListener('click', () => openClientModal(null));
+        document.getElementById('closeClientEditModalBtn').addEventListener('click', () => document.getElementById('clientEditModal').classList.add('hidden'));
+        document.getElementById('cancelClientEditModalBtn').addEventListener('click', () => document.getElementById('clientEditModal').classList.add('hidden'));
+
+        document.getElementById('clientEditForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const editId = document.getElementById('editClientId').value;
+          const name = document.getElementById('mCliName').value.trim();
+          const phone = formatPhoneMask(document.getElementById('mCliPhone').value);
+          const phoneDigits = normalizePhone(phone);
+          const address = document.getElementById('mCliAddress').value.trim();
+          const serviceDurationHours = Math.min(Math.max(Number(document.getElementById('mCliHours').value) || 2, 0.5), 10);
+          const monthlyFee = Math.max(0, Number(document.getElementById('mCliFee').value) || 0);
+          const notes = document.getElementById('mCliNotes').value.trim();
+
+          if (!name || phoneDigits.length < 8) { notify('Informe nome e celular válido.', 'error'); return; }
+
+          if (editId) {
+            const idx = state.clients.findIndex(c => c.id === editId);
+            if (idx >= 0) state.clients[idx] = { ...state.clients[idx], name, phone, phoneDigits, address, serviceDurationHours, monthlyFee, notes };
+            notify('Cliente atualizado.');
+          } else {
+            state.clients.push({ id: 'cli-' + Date.now(), name, phone, phoneDigits, address, serviceDurationHours, monthlyFee, notes });
+            notify('Cliente cadastrado.');
+          }
+          saveState();
+          document.getElementById('clientEditModal').classList.add('hidden');
+          renderClientsTab();
+          handlePhoneRecognition();
+          if (activeFichaClientId && !document.getElementById('clientFichaModal').classList.contains('hidden')) openFichaModal(activeFichaClientId);
+        });
+
+        document.getElementById('closeFichaModalBtn').addEventListener('click', () => { document.getElementById('clientFichaModal').classList.add('hidden'); activeFichaClientId = null; });
+        document.getElementById('fichaEditBtn').addEventListener('click', () => {
+          const c = state.clients.find(x => x.id === activeFichaClientId);
+          if (c) openClientModal(c);
+        });
+        document.getElementById('fichaDeleteBtn').addEventListener('click', () => {
+          if (!activeFichaClientId) return;
+          state.clients = state.clients.filter(x => x.id !== activeFichaClientId);
+          saveState();
+          document.getElementById('clientFichaModal').classList.add('hidden');
+          activeFichaClientId = null;
+          renderClientsTab();
+          handlePhoneRecognition();
+          notify('Cliente excluído.');
+        });
+        document.getElementById('saveFichaNotesBtn').addEventListener('click', () => {
+          const c = state.clients.find(x => x.id === activeFichaClientId);
+          if (!c) return;
+          c.notes = document.getElementById('fichaNotesInput').value.trim();
+          saveState();
+          renderClientsTab();
+          notify('Observações salvas.');
+        });
+
+        document.getElementById('openManualHistBtn').addEventListener('click', () => {
+          const c = state.clients.find(x => x.id === activeFichaClientId);
+          document.getElementById('editHistId').value = '';
+          document.getElementById('manualHistTitle').textContent = 'Novo Lançamento Manual';
+          document.getElementById('mhDate').value = todayISO();
+          document.getElementById('mhTime').value = '09:00';
+          document.getElementById('mhPrice').value = c ? (Number(c.monthlyFee) || 0) : 0;
+          document.getElementById('mhStatus').value = 'completed';
+          document.getElementById('mhNotes').value = '';
+          document.getElementById('manualHistForm').classList.remove('hidden');
+        });
+
+        document.getElementById('cancelManualHistBtn').addEventListener('click', () => document.getElementById('manualHistForm').classList.add('hidden'));
+
+        document.getElementById('manualHistForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const c = state.clients.find(x => x.id === activeFichaClientId);
+          if (!c) return;
+          const hId = document.getElementById('editHistId').value;
+          const date = document.getElementById('mhDate').value;
+          const startTime = document.getElementById('mhTime').value || '09:00';
+          const srv = state.services.find(s => s.id === document.getElementById('mhService').value) || state.services[0];
+          const price = Math.max(0, Number(document.getElementById('mhPrice').value) || 0);
+          const status = document.getElementById('mhStatus').value;
+          const notes = document.getElementById('mhNotes').value.trim();
+          const durMins = Math.round((Number(c.serviceDurationHours) || Number(state.settings.defaultDurationHours) || 2) * 60);
+          const sMin = toMinutes(startTime);
+          const eMin = sMin + durMins;
+
+          if (hId) {
+            const idx = state.appointments.findIndex(a => a.id === hId);
+            if (idx >= 0) {
+              state.appointments[idx] = { ...state.appointments[idx], date, startTime, startMinutes: sMin, endMinutes: eMin, endTime: toHHMM(eMin), durationMinutes: durMins, serviceId: srv.id, serviceName: srv.name, price, status, notes };
+            }
+            notify('Lançamento atualizado.');
+          } else {
+            state.appointments.push({
+              id: 'app-' + Date.now(),
+              clientId: c.id,
+              clientName: c.name,
+              phone: c.phone,
+              phoneDigits: normalizePhone(c.phoneDigits || c.phone),
+              address: c.address || '',
+              serviceId: srv.id,
+              serviceName: srv.name,
+              durationMinutes: durMins,
+              price,
+              date,
+              startTime,
+              endTime: toHHMM(eMin),
+              startMinutes: sMin,
+              endMinutes: eMin,
+              status,
+              notes,
+              assignedGardeners: state.gardeners.map(g => g.name)
+            });
+            notify('Lançamento adicionado.');
+          }
+          saveState();
+          document.getElementById('manualHistForm').classList.add('hidden');
+          openFichaModal(c.id);
+          renderClientsTab();
+          renderMonthlyTab();
+        });
+
+        document.getElementById('cancelServiceEditBtn').addEventListener('click', () => {
+          document.getElementById('serviceForm').reset();
+          document.getElementById('editServiceId').value = '';
+          document.getElementById('serviceFormTitle').textContent = 'Cadastrar Serviço';
+          document.getElementById('cancelServiceEditBtn').classList.add('hidden');
+        });
+
+        document.getElementById('serviceForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const editId = document.getElementById('editServiceId').value;
+          const name = document.getElementById('serviceNameInput').value.trim();
+          const defaultHours = Math.min(Math.max(Number(document.getElementById('serviceDefaultHoursInput').value) || 2, 0.5), 10);
+          const description = document.getElementById('serviceDescInput').value.trim();
+          if (!name) return;
+
+          if (editId) {
+            const idx = state.services.findIndex(s => s.id === editId);
+            if (idx >= 0) state.services[idx] = { ...state.services[idx], name, defaultHours, description };
+            notify('Serviço atualizado.');
+          } else {
+            state.services.push({ id: 'srv-' + Date.now(), name, defaultHours, description });
+            notify('Serviço salvo.');
+          }
+          saveState();
+          document.getElementById('serviceForm').reset();
+          document.getElementById('editServiceId').value = '';
+          document.getElementById('serviceFormTitle').textContent = 'Cadastrar Serviço';
+          document.getElementById('cancelServiceEditBtn').classList.add('hidden');
+          renderServicesTab();
+          renderClientServicesList();
+        });
+
+        document.getElementById('monthlyMonthInput').addEventListener('change', renderMonthlyTab);
+        document.getElementById('monthlyStatusFilter').addEventListener('change', renderMonthlyTab);
+
+        document.getElementById('copyShareLinkBtn').addEventListener('click', () => {
+          const url = document.getElementById('shareLinkField').value || location.href;
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(url).catch(() => {});
+            }
+          } catch (_e) {}
+          notify('Link copiado: ' + url);
+        });
+
+        document.getElementById('nativeShareBtn').addEventListener('click', () => {
+          const url = document.getElementById('shareLinkField').value || location.href;
+          if (navigator.share) {
+            navigator.share({ title: 'Jardinagem e Construção', url }).catch(() => {});
+          } else {
+            notify('Link disponível para copiar: ' + url, 'info');
+          }
+        });
+
+        document.getElementById('cfgLogoFile').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            if (typeof reader.result === 'string') {
+              document.getElementById('cfgLogoSrc').value = reader.result;
+              state.settings.customLogo = reader.result;
+              applyLogoBrand(reader.result);
+              saveState();
+              notify('Logo personalizada aplicada.');
+            }
+          };
+          reader.readAsDataURL(file);
+        });
+
+        document.getElementById('resetLogoBtn').addEventListener('click', () => {
+          state.settings.customLogo = '';
+          document.getElementById('cfgLogoSrc').value = '';
+          document.getElementById('cfgLogoFile').value = '';
+          applyLogoBrand('');
+          saveState();
+          notify('Logo SVG oficial restaurada.', 'info');
+        });
+
+        const cfgWaPhoneEl = document.getElementById('cfgWaPhone');
+        const cfgWaUrlEl = document.getElementById('cfgWaUrl');
+        if (cfgWaPhoneEl && cfgWaUrlEl) {
+          cfgWaPhoneEl.addEventListener('input', () => {
+            const masked = formatPhoneMask(cfgWaPhoneEl.value);
+            if (cfgWaPhoneEl.value !== masked) cfgWaPhoneEl.value = masked;
+            cfgWaUrlEl.value = buildCompanyWhatsappUrl(masked, '');
+          });
+        }
+
+        document.getElementById('settingsForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const startHour = document.getElementById('cfgStartTime').value;
+          const endHour = document.getElementById('cfgEndTime').value;
+          const lunchStart = document.getElementById('cfgLunchStart').value;
+          const lunchEnd = document.getElementById('cfgLunchEnd').value;
+          if (toMinutes(endHour) <= toMinutes(startHour)) { notify('Fim do expediente deve ser após o início.', 'error'); return; }
+          if (toMinutes(lunchEnd) <= toMinutes(lunchStart)) { notify('Fim do almoço deve ser após o início.', 'error'); return; }
+
+          const fsRaw = document.getElementById('cfgFirestoreJson').value.trim();
+          if (fsRaw) {
+            try { JSON.parse(fsRaw); } catch (_err) { notify('JSON do Firestore inválido.', 'error'); return; }
+          }
+
+          state.settings = {
+            startHour,
+            endHour,
+            lunchStart,
+            lunchEnd,
+            defaultDurationHours: Math.min(Math.max(Number(document.getElementById('cfgDefaultDur').value) || 2, 0.5), 10),
+            allowWeekends: document.getElementById('cfgWeekends').checked,
+            whatsappPhone: formatPhoneMask(document.getElementById('cfgWaPhone').value) || '(11) 99684-9044',
+            whatsappUrl: buildCompanyWhatsappUrl(document.getElementById('cfgWaPhone').value, document.getElementById('cfgWaUrl').value),
+            adminUser: document.getElementById('cfgAdminUser').value.trim() || 'admin',
+            adminPass: document.getElementById('cfgAdminPass').value.trim() || '1234',
+            customLogo: document.getElementById('cfgLogoSrc').value.trim(),
+            firestoreConfig: fsRaw
+          };
+          applyLogoBrand(state.settings.customLogo);
+          saveState();
+          selectedStartMinutes = null;
+          renderClientAll();
+          notify('Configurações salvas.');
+        });
+
+        document.getElementById('restoreSeedBtn').addEventListener('click', () => {
+          state = createSeedData();
+          recognizedClient = null;
+          selectedStartMinutes = null;
+          applyLogoBrand('');
+          saveState();
+          fillSettingsInputs();
+          renderClientAll();
+          renderAdminVisibility();
+          notify('Dados iniciais restaurados.', 'info');
+        });
+      }
+
+      function applyHashRoute() {
+        try {
+          if (location.hash === '#admin') {
+            window.switchToAdmin();
+          } else {
+            window.switchToClient();
+          }
+        } catch (_e) {}
+      }
+
+      window.addEventListener('hashchange', applyHashRoute);
+      document.addEventListener('DOMContentLoaded', () => {
+        try {
+          loadState();
+          applyLogoBrand(state.settings && state.settings.customLogo);
+          bindEvents();
+          renderClientAll();
+          applyHashRoute();
+        } catch (_e) {
+          renderClientAll();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
