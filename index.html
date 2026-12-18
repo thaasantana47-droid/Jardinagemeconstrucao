@@ -334,7 +334,6 @@
     .btn-full { width: 100%; }
 
     /* Painel Admin */
-    .admin-subbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -555,7 +554,7 @@
   <!-- ==================== PAINEL DO JARDINEIRO ==================== -->
   <section id="viewAdmin" class="container hidden">
     <!-- Login -->
-    <div id="adminLoginCard" class="card modal-sm stack-md" style="margin:20px auto;">
+    <div id=" class="card modal-sm stack-md" style="margin:20px auto;">
       <div style="text-align:center;">
         <div class="logo-box" style="width:88px;height:78px;padding:4px;margin:0 auto 10px;" aria-hidden="true">
           <img class="brand-custom-img hidden" alt="Logo Jardinagem e Construção" />
@@ -1061,8 +1060,8 @@
             {
               id: 'cli-1',
               name: 'Maria Silva',
-              phone: '(15) 99999-1111',
-              phoneDigits: '15999991111',
+              phone: 
+              phoneDigits: 
               address: 'Rua das Flores, 120 - Centro',
               serviceDurationHours: 1.5,
               monthlyFee: 320,
@@ -1071,8 +1070,8 @@
             {
               id: 'cli-2',
               name: 'João Pereira',
-              phone: '(15) 99888-2222',
-              phoneDigits: '15998882222',
+              phone: 
+              phoneDigits: 
               address: 'Av. Brasil, 450 - Jardim América',
               serviceDurationHours: 2,
               monthlyFee: 450,
@@ -1081,8 +1080,8 @@
             {
               id: 'cli-3',
               name: 'Ana Oliveira',
-              phone: '(15) 99777-3333',
-              phoneDigits: '15997773333',
+              phone: 
+              phoneDigits: 
               address: 'Rua do Sol, 85 - Vila Nova',
               serviceDurationHours: 3,
               monthlyFee: 620,
@@ -1094,8 +1093,8 @@
               id: 'app-1',
               clientId: 'cli-1',
               clientName: 'Maria Silva',
-              phone: '(15) 99999-1111',
-              phoneDigits: '15999991111',
+              phone: 
+              phoneDigits: 
               address: 'Rua das Flores, 120 - Centro',
               serviceId: 'srv-1',
               serviceName: 'Manutenção de Jardim',
@@ -1114,8 +1113,8 @@
               id: 'app-2',
               clientId: 'cli-2',
               clientName: 'João Pereira',
-              phone: '(15) 99888-2222',
-              phoneDigits: '15998882222',
+              phone: 
+              phoneDigits: 
               address: 'Av. Brasil, 450 - Jardim América',
               serviceId: 'srv-2',
               serviceName: 'Poda e Limpeza',
@@ -1134,8 +1133,8 @@
               id: 'app-3',
               clientId: 'cli-3',
               clientName: 'Ana Oliveira',
-              phone: '(15) 99777-3333',
-              phoneDigits: '15997773333',
+              phone: 
+              phoneDigits: 
               address: 'Rua do Sol, 85 - Vila Nova',
               serviceId: 'srv-3',
               serviceName: 'Paisagismo e Plantio',
@@ -1230,7 +1229,7 @@
 
       function buildCompanyWhatsappUrl(phoneRaw, customUrlRaw) {
         const cleanUrl = String(customUrlRaw || '').trim();
-        if (cleanUrl && cleanUrl.indexOf('999990000') < 0) return cleanUrl;
+        if (cleanUrl && cleanUrl.indexOf('11996849044') < 0) return cleanUrl;
         const digits = normalizePhone(phoneRaw || '');
         if (digits.length >= 10) {
           const full = digits.startsWith('55') ? digits : ('55' + digits);
